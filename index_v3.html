@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyData-Bank — Protótipo P04</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --ink:#18212f; --muted:#5d6779; --line:#e3e6ee;
+  --pri:#0f766e; --pri-d:#0b5a54; --pri-l:#e6f4f2; --acc:#4f46e5; --acc-l:#eef0ff;
+  --warn:#b45309; --warn-l:#fff4e5; --bad:#b42318; --bad-l:#fdecea; --ok:#15803d; --ok-l:#e8f6ec;
+  --r:14px; --sh:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+a{color:var(--pri)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #99d5ce;outline-offset:2px;border-radius:8px}
+.demo-bar{background:#18212f;color:#d6dbe6;font-size:12.5px;padding:6px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.demo-bar b{color:#fff} .demo-bar .sp{flex:1} .demo-bar .lbl{color:#8ea0bd}
+.demo-bar button{background:transparent;border:1px solid #3b4659;color:#d6dbe6;border-radius:8px;padding:3px 10px;font-size:12.5px}
+.demo-bar button:hover{border-color:#8ea0bd;color:#fff}
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.top-in .right{margin-left:auto;gap:8px;flex-wrap:nowrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--pri),var(--acc));display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:7px;color:var(--muted);font-size:13.5px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh);font-weight:600}
+.seg.full{display:flex;width:100%;margin-bottom:6px} .seg.full button{flex:1;padding:8px}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap}
+nav.tabs button{border:0;background:transparent;padding:7px 10px;border-radius:8px;color:var(--muted);font-size:14px;white-space:nowrap}
+nav.tabs button.on{background:var(--pri-l);color:var(--pri-d);font-weight:600}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button .ic{margin-right:5px}
+.who{font-size:13px;color:var(--muted);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:32px;line-height:1.18;margin:12px 0 12px}
+h2{font-size:22px;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.btn{white-space:nowrap;border:1px solid transparent;border-radius:10px;padding:9px 16px;font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--pri);color:#fff}.btn.pri:hover{background:var(--pri-d)}
+.btn.sec{background:#fff;border-color:var(--line);color:var(--ink)}.btn.sec:hover{border-color:#b9c0cf}
+.btn.danger{background:#fff;border-color:#f1b8b2;color:var(--bad)}.btn.danger:hover{background:var(--bad-l)}
+.btn.ghost{background:transparent;color:var(--pri);padding:6px 8px}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.block{width:100%;margin-top:14px;padding:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.crumb{margin:-6px 0 8px -8px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.center{text-align:center}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--ok-l);color:var(--ok);border-color:#bfe3c9}
+.pill.warn{background:var(--warn-l);color:var(--warn);border-color:#f4d3a6}
+.pill.bad{background:var(--bad-l);color:var(--bad);border-color:#f1b8b2}
+.pill.acc{background:var(--acc-l);color:var(--acc);border-color:#cfd2fb}
+.pill.pri{background:var(--pri-l);color:var(--pri-d);border-color:#b7e0db}
+.kpi{font-size:26px;font-weight:700;margin:2px 0}
+.muted{color:var(--muted)} .small{font-size:13px}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:center;margin:6px 0 34px}
+.hero p.lead{font-size:17px;color:var(--muted)}
+.hl{color:var(--pri)}
+.aud-c{display:flex;flex-direction:column;gap:6px}
+.aud-c .row{margin-top:auto}
+.aud-i{font-size:26px}
+.model .mstep{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.model .mstep.hl2{background:var(--pri-l);border-color:#b7e0db}
+.model .mi{font-size:22px;width:32px;text-align:center}
+.model .marrow{text-align:center;color:var(--pri);font-weight:700;font-size:13px;padding:6px 0}
+section.blk{margin-top:44px;scroll-margin-top:80px}
+.band{background:linear-gradient(135deg,var(--pri-d),#3730a3);color:#fff;border-radius:18px;padding:26px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.band .btn.sec{border-color:transparent}
+.step-n{width:28px;height:28px;border-radius:50%;background:var(--pri-l);color:var(--pri-d);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:9px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list li>span:first-child{margin-right:6px}
+.q6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.q6 div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.q6 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--pri-d);margin-bottom:2px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.raw{background:#fff7f6;border:1px dashed #f1b8b2}
+.anon{background:#f2fbf9;border:1px dashed #9fd6cf}
+.mono{font-family:Consolas,"Courier New",monospace;font-size:13px}
+.code{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;font-family:Consolas,"Courier New",monospace;font-size:12.5px;white-space:pre;overflow-x:auto}
+.stepper{display:flex;gap:8px;margin-bottom:18px}
+.stepper div{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.stepper div.on{background:var(--pri)}
+.steps-lbl{display:flex;gap:8px;margin:-12px 0 18px}
+.steps-lbl span{flex:1;font-size:12px;color:var(--muted)} .steps-lbl span.on{color:var(--pri-d);font-weight:700}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=number],input[type=password],input[type=date],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+input.bad,select.bad,textarea.bad{border-color:var(--bad);background:#fffafa}
+.err{color:var(--bad);font-size:12.5px;margin-top:3px}
+.hint{font-size:12px;color:var(--muted);margin-top:3px}
+textarea{min-height:70px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff;cursor:pointer}
+.chk input{margin-top:4px}
+.chk.req{border-left:3px solid var(--pri)}
+.bank{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.bl{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.note{background:var(--acc-l);border:1px solid #cfd2fb;color:#2f2a8f;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.warnbox{background:var(--warn-l);border:1px solid #f4d3a6;color:#7a3e05;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.okbox{background:var(--ok-l);border:1px solid #bfe3c9;color:#0f5a2b;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.opp{display:flex;flex-direction:column;gap:8px;height:100%}
+.opp .rw{font-size:20px;font-weight:700;color:var(--pri-d)}
+.opp .cta{margin-top:auto;padding-top:6px}
+.opp.dim{opacity:.72;background:#fbfbfd}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+button.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sec-t{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.sec-t .n{background:var(--line);color:var(--ink);border-radius:99px;padding:0 8px;font-size:12px}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.tl .it{position:relative;padding:0 0 14px}
+.tl .it:before{content:"";position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--pri);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.tl .it.rev:before{background:var(--bad)} .tl .it.use:before{background:var(--acc)} .tl .it.pay:before{background:var(--ok)} .tl .it.dec:before{background:#98a2b3}
+.tl .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:6px}
+.tag.ok,.tag.acc{color:var(--pri-d)} .tag.rev,.tag.dec{color:var(--bad)} .tag.use{color:var(--acc)} .tag.pay{color:var(--ok)}
+.modal-bg{position:fixed;inset:0;background:rgba(16,24,40,.5);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:40px 14px}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:760px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal .x{float:right;border:0;background:var(--bg);border-radius:8px;width:32px;height:32px;font-size:18px;color:var(--muted)}
+.modal-foot{position:sticky;bottom:0;box-shadow:0 -6px 12px rgba(16,24,40,.06);background:#fff;margin:14px -22px -22px;padding:12px 22px 16px;border-top:1px solid var(--line);border-radius:0 0 16px 16px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:#18212f;color:#fff;padding:11px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:60;font-size:14px;max-width:90vw;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.split{display:grid;grid-template-columns:1fr 60px 1fr;gap:10px;align-items:center}
+.arrow{font-size:28px;text-align:center;color:var(--pri)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.price{font-size:28px;font-weight:700}
+.price small{font-size:14px;color:var(--muted);font-weight:500}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.check{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check .bx{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
+.check.done .bx{background:var(--ok);border-color:var(--ok);color:#fff}
+.check.done .t{color:var(--muted);text-decoration:line-through}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 6px}
+.prog i{display:block;height:100%;background:var(--pri)}
+.ccard{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ccard:last-child{border-bottom:0}
+.simcard{border:1px dashed #b9c0cf;background:#fafbfc}
+.done-ic{width:56px;height:56px;border-radius:50%;background:var(--ok-l);color:var(--ok);display:grid;place-items:center;font-size:28px;margin-bottom:8px}
+.narrow{max-width:520px;margin:10px auto} .mid{max-width:680px;margin:0 auto}
+.badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;margin-left:6px;vertical-align:1px}
+.bnav{display:none}
+.funnel{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.funnel b{color:var(--ink)}
+.bar2{display:flex;height:26px;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;color:#fff}
+.bar2 div{display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+@media(max-width:1400px){nav.tabs.many{flex-wrap:nowrap} nav.tabs.many button .ic{display:none} nav.tabs.many button{padding:7px 9px}}
+@media(max-width:1060px){nav.tabs button{padding:7px 7px;font-size:13.5px} nav.tabs button .ic{display:none}}
+@media(max-width:860px){
+  .g2,.g3,.g4,.hero,.flow,.q6,.split{grid-template-columns:1fr}
+  h1{font-size:26px}
+}
+@media(max-width:760px){
+  nav.tabs{display:none}
+  .who{display:none}
+  .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bnav button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--muted);padding:4px 0;position:relative}
+  .bnav button .ic{font-size:19px;line-height:1.2}
+  .bnav button.on{color:var(--pri-d);font-weight:700}
+  .bnav .badge{position:absolute;top:0;left:56%;margin:0}
+  main{padding-bottom:96px} footer{padding-bottom:90px}
+  .toast{bottom:84px}
+  .demo-bar .dtxt{display:none}
+  .ccard{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <span class="dtxt">🧪 <b>Protótipo acadêmico</b> · FIAP MBA · P04 · dados, pessoas, bancos e empresas são <b>fictícios</b></span>
+  <span class="sp"></span>
+  <span class="lbl">Entrar como:</span>
+  <button onclick="quick('titular')">👤 Titular demo</button>
+  <button onclick="quick('empresa')">🏢 Empresa demo</button>
+  <button onclick="openScript()">📋 Roteiro de teste</button>
+  <button onclick="resetDemo()">↺ Reiniciar</button>
+</div>
+<header class="top"><div class="top-in" id="topbar"></div></header>
+<main id="app"></main>
+<nav class="bnav" id="bnav" aria-label="Navegação principal"></nav>
+<footer>MyData-Bank · Protótipo navegável P04 · Felipe Albuquerque &amp; Igor da Silva Ferraz · MBA Engenharia de Software FIAP · 2026<br>Encarregado de dados (DPO) fictício: dpo@mydatabank-ficticio.com.br</footer>
+
+<div class="modal-bg" id="mbg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   DADOS FICTÍCIOS
+   ===================================================================== */
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>v.toLocaleString('pt-BR');
+const DEMO_T='ana.souza@email-ficticio.com', DEMO_CO='dados@credix-ficticia.com', DEMO_PASS='demo1234';
+const BANKS=[
+  {id:'aurora',name:'Banco Aurora',color:'#7c3aed',ini:'A'},
+  {id:'nova',name:'NovaBank',color:'#ea580c',ini:'N'},
+  {id:'sul',name:'Cooperativa Sul',color:'#0891b2',ini:'S'}];
+const PURPOSES=[
+  {id:'mercado',label:'Estudos de mercado e varejo'},
+  {id:'credito',label:'Modelos de risco de crédito'},
+  {id:'ia',label:'Pesquisa e treino de IA financeira'},
+  {id:'academia',label:'Pesquisa acadêmica'},
+  {id:'seguros',label:'Estudos de seguros'}];
+const purposeLbl=id=>(PURPOSES.find(p=>p.id===id)||{label:id}).label;
+const DICT_COMMON=[['id_versao','texto','ID aleatório que muda a cada versão (impede cruzar versões)'],['faixa_etaria','categoria','Faixas de 10 anos (ex.: 30–39)'],['uf','categoria','Unidade da federação'],['faixa_renda','categoria','Faixas de renda mensal']];
+const DATASETS=[
+  {id:'ds-consumo',purpose:'mercado',title:'Padrões de consumo por região',buyer:'Consultorias de mercado e redes varejistas',
+   what:'Gastos mensais por categoria (em faixas), UF e faixa etária',why:'Entender hábitos de consumo por região para planejar lojas e sortimento',
+   reward:0.90,rev:9000,holders:3000,forbidden:'Publicidade individualizada, cobrança, reidentificação',
+   dict:[['gasto_mercado','faixa','Gasto mensal em supermercados (faixas de R$ 200)'],['gasto_transporte','faixa','Gasto mensal com transporte'],['gasto_lazer','faixa','Gasto mensal com lazer e restaurantes']],
+   scols:['gasto_mercado','gasto_lazer'],sample:[['R$ 400–600','R$ 200–400'],['R$ 200–400','até R$ 200'],['R$ 600–800','R$ 400–600'],['R$ 400–600','R$ 200–400'],['R$ 800–1.000','R$ 600–800']]},
+  {id:'ds-credito',purpose:'credito',title:'Comportamento de pagamento e crédito',buyer:'Fintechs de crédito',
+   what:'Pontualidade de pagamentos (faixas), uso do limite (%), nº de contas',why:'Treinar modelos que aprovam crédito para quem não tem histórico em birô',
+   reward:1.20,rev:12000,holders:3000,forbidden:'Negativação, cobrança, decisão sobre pessoa identificada',
+   dict:[['pontualidade','categoria','em dia · até 5 dias · 6–30 dias · mais de 30 dias'],['uso_limite','faixa','% do limite do cartão usado (faixas de 20%)'],['n_contas','inteiro','Nº de contas conectadas'],['n_cartoes','inteiro','Nº de cartões ativos']],
+   scols:['pontualidade','uso_limite'],sample:[['em dia','20–40%'],['até 5 dias','60–80%'],['em dia','0–20%'],['6–30 dias','80–100%'],['em dia','20–40%']]},
+  {id:'ds-ia',purpose:'ia',title:'Fluxo de caixa pessoal anonimizado',buyer:'Laboratórios de IA',
+   what:'Entradas e saídas mensais agregadas (faixas) e sazonalidade',why:'Treinar assistentes de orçamento pessoal',
+   reward:0.55,rev:5500,holders:3000,forbidden:'Publicidade, reidentificação, revenda a terceiros',
+   dict:[['entradas','faixa','Entradas mensais'],['saidas','faixa','Saídas mensais'],['saldo_medio','faixa','Saldo médio mensal'],['sazonalidade','índice','Variação dos gastos ao longo do ano (0 a 1)']],
+   scols:['entradas','saidas'],sample:[['R$ 5–8 mil','R$ 4–6 mil'],['R$ 3–5 mil','R$ 3–5 mil'],['R$ 8–12 mil','R$ 6–8 mil'],['R$ 3–5 mil','R$ 2–4 mil'],['> R$ 12 mil','R$ 8–12 mil']]}];
+const SAMPLE_BASE=[['7f3a…c91','30–39','SP','R$ 5–8 mil'],['b20e…11d','25–29','MG','R$ 3–5 mil'],['e9c4…7a0','40–49','RS','R$ 8–12 mil'],['13ad…f52','30–39','PE','R$ 3–5 mil'],['a07b…3c8','50–59','SP','> R$ 12 mil']];
+const VERSIONS=[['v2026.12','05/12/2026',3000,105],['v2026.11','05/11/2026',2950,98],['v2026.10','05/10/2026',2880,91]];
+const PROJ_STATIC=[
+  {id:'pj-univ',type:'projeto',purpose:'academia',title:'Estudo sobre endividamento de jovens adultos',buyer:'Universidade (grupo de pesquisa em finanças)',
+   what:'Dívidas e parcelamentos (faixas) dos últimos 12 meses',why:'Pesquisa científica sobre endividamento de 25 a 40 anos',time:'Coleta única · uso por 6 meses',
+   reward:15,rewardTxt:'R$ 15,00 por participação',calc:'Valor fixo pago pela instituição, 100% para você',sensitive:false},
+  {id:'pj-saude',type:'projeto',purpose:'seguros',title:'Perfil de gastos com saúde',buyer:'Seguradora',
+   what:'Gastos com farmácia, planos e consultas (faixas)',why:'Desenhar novos produtos de seguro-saúde',time:'Coleta única · uso por 6 meses',
+   reward:20,rewardTxt:'R$ 20,00 por participação',calc:'Valor fixo pago pela empresa, 100% para você',sensitive:true}];
+const ds=id=>DATASETS.find(d=>d.id===id)||DATASETS[0];
+const dsOpp=d=>({...d,type:'dataset',time:'12 meses, renovável só com sua confirmação',rewardTxt:`≈ ${brl(d.reward)} por mês`,
+  calc:`Receita do dataset ${brl(d.rev)}/mês × 30% ÷ ${num(d.holders)} titulares`,sensitive:false});
+const projOpp=p=>({id:p.id,type:'projeto',purpose:p.purpose,title:p.title,buyer:p.buyer+' · projeto dedicado',what:p.what,why:p.why,
+  time:`Coleta única · uso por ${p.months} meses`,reward:p.reward,rewardTxt:`${brl(p.reward)} por participação`,calc:'Valor fixo pago pela empresa, 100% para você',sensitive:false});
+
+function demoCo(){return{status:'ativa',name:'Credix Fintech (fictícia)',cnpj:'12.345.678/0001-90',sector:'Fintech de crédito',size:'Pequena (10 a 49 pessoas)',
+  resp:'Mariana Lima',role:'Head de Dados',email:DEMO_CO,pass:DEMO_PASS,purposes:['credito','mercado'],desc:'Modelo de score para clientes sem histórico em birô',docs:'05/10/2026',
+  subs:[{dsId:'ds-credito',since:'05/10/2026',use:'Treinar modelo de score para clientes sem histórico em birô'}],
+  invoices:[{ref:'10/2026',desc:'Assinatura · Comportamento de pagamento e crédito',val:3000,st:'Paga',kind:'sub'},
+            {ref:'11/2026',desc:'Assinatura · Comportamento de pagamento e crédito',val:3000,st:'Paga',kind:'sub'},
+            {ref:'12/2026',desc:'Assinatura · Comportamento de pagamento e crédito',val:3000,st:'Em aberto',kind:'sub'},
+            {ref:'12/2026',desc:'Projeto dedicado · Hábitos de poupança de autônomos',val:12000,st:'Em aberto',kind:'proj'}],
+  team:[{name:'Mariana Lima',email:DEMO_CO,role:'Administrador(a)',st:'Ativo'},{name:'João Pedro Alves',email:'joao@credix-ficticia.com',role:'Cientista de dados',st:'Ativo'},{name:'Carla Nunes',email:'juridico@credix-ficticia.com',role:'Jurídico / DPO',st:'Ativo'}],
+  log:[{d:'17/12/2026 14:02',u:'joao@credix-ficticia.com',a:'Download da versão v2026.12 (Parquet)',t:'Comportamento de pagamento e crédito'},
+       {d:'15/12/2026 09:30',u:'API · chave …d3',a:'1.240 chamadas no mês',t:'Comportamento de pagamento e crédito'},
+       {d:'05/12/2026 08:00',u:'Sistema',a:'Versão v2026.12 publicada · 105 revogações removidas',t:'Comportamento de pagamento e crédito'},
+       {d:'20/11/2026 16:45',u:DEMO_CO,a:'Projeto dedicado criado e aprovado',t:'Hábitos de poupança de autônomos'}],
+  apiKey:'mdb_live_8f2c41a9e0b7d3',keyShown:false,keyViewed:false,proofDl:false,apiCalls:1240}}
+function demoProject(){return{id:'pj-credix1',owner:'12.345.678/0001-90',buyer:'Credix Fintech',title:'Hábitos de poupança de autônomos',purpose:'mercado',
+  why:'Entender como trabalhadores autônomos poupam, para criar um produto de reserva de emergência',what:'Entradas mensais e saldo médio (faixas), nos últimos 12 meses',
+  reward:12,target:1500,months:6,joined:842,shown:2310,declined:415,status:'coletando',created:'20/11/2026'}}
+
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+const KEY='mdb_proto_v3';
+function titularBlank(){return{onboarded:false,user:{name:'',email:'',cpf:'',birth:'',pass:''},terms:null,onb:1,
+  allowed:['mercado','credito','ia','academia','seguros'],blockSensitive:true,banks:{},consents:[],balance:0,ledger:[],history:[],month:0,
+  declined:[],oppFilter:'todos',cTab:'ativos',hFilter:'todos',seenPreview:false}}
+function fresh(){return Object.assign(titularBlank(),{session:null,view:'landing',loginTab:'titular',eonb:1,draft:{},
+  co:demoCo(),projects:[demoProject()],catFilter:'todos',dsSel:'ds-credito'})}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const today=()=>{const d=new Date();d.setMonth(d.getMonth()+(S.month||0));return d.toLocaleDateString('pt-BR')};
+const nowStamp=()=>{const d=new Date();return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const first=n=>(n||'').split(' ')[0];
+const allOpps=()=>DATASETS.map(dsOpp).concat(PROJ_STATIC,S.projects.filter(p=>p.status==='coletando').map(projOpp));
+const opp=id=>allOpps().find(o=>o.id===id)||S.projects.map(projOpp).find(o=>o.id===id);
+const activeC=()=>S.consents.filter(c=>c.status==='ativo');
+const isActive=id=>activeC().some(c=>c.oppId===id);
+function blocked(o){return(!S.allowed.includes(o.purpose))||(o.sensitive&&S.blockSensitive)}
+const newOppsCount=()=>allOpps().filter(o=>!isActive(o.id)&&!S.declined.includes(o.id)&&!blocked(o)).length;
+const myProjects=()=>S.projects.filter(p=>p.owner===S.co.cnpj);
+function hist(type,text){S.history.unshift({date:today(),type,text})}
+function coLog(a,t){S.co.log.unshift({d:nowStamp(),u:S.co.email,a,t:t||'—'})}
+
+/* ===== utilidades ===== */
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2900)}
+function modal(h){document.getElementById('modal').innerHTML=h;document.getElementById('mbg').classList.add('on')}
+function closeModal(){document.getElementById('mbg').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const checked=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
+function bad(id,msg){const i=document.getElementById(id);if(i)i.classList.add('bad');const e=document.getElementById('e_'+id);if(e)e.textContent=msg}
+function clearErr(){document.querySelectorAll('.err').forEach(e=>e.textContent='');document.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'))}
+const isEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+const FREE_MAIL=/@(gmail|hotmail|outlook|yahoo|bol|uol|live|icloud|terra)\./i;
+function cpfOk(s){const c=(s||'').replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;
+  const dv=n=>{let t=0;for(let i=0;i<n;i++)t+=(+c[i])*(n+1-i);const r=t*10%11;return r===10?0:r};return dv(9)===+c[9]&&dv(10)===+c[10]}
+function ageOf(d){const b=new Date(d+'T00:00:00');if(isNaN(b))return NaN;const n=new Date();let a=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a}
+function maskCpf(v){v=v.replace(/\D/g,'').slice(0,11);return v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
+function maskCnpj(v){v=v.replace(/\D/g,'').slice(0,14);return v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')}
+const crumb=(to,l)=>`<button class="btn ghost crumb" onclick="go('${to}')">← ${l}</button>`;
+function checklist(title,steps){const nd=steps.filter(s=>s[0]).length;if(nd===steps.length)return '';
+  return `<div class="card" style="margin-bottom:14px"><div class="row between"><h3 style="margin:0">${title}</h3><span class="small muted">${nd} de ${steps.length}</span></div>
+  <div class="prog"><i style="width:${nd/steps.length*100}%"></i></div>
+  ${steps.map(([d,t,a])=>`<div class="check ${d?'done':''}"><span class="bx">${d?'✓':''}</span><span class="t" style="flex:1">${t}</span>${d?'':`<button class="btn ghost" onclick="${a}">Fazer →</button>`}</div>`).join('')}</div>`}
+const kpi=(l,v,extra)=>`<div class="card"><div class="small muted">${l}</div><div class="kpi">${v}</div>${extra||''}</div>`;
+
+/* =====================================================================
+   NAVEGAÇÃO, SESSÃO E ROTAS
+   ===================================================================== */
+const T_VIEWS=['painel','oportunidades','consentimentos','carteira','privacidade','contas'];
+const TABS_T=[['painel','🏠','Painel','Início'],['oportunidades','✨','Oportunidades','Ofertas'],['consentimentos','🛡️','Consentimentos','Consent.'],['carteira','💰','Carteira','Carteira'],['privacidade','🕶️','Privacidade','Privac.']];
+const TABS_E=[['e-home','🏠','Visão geral','Início'],['e-catalogo','📚','Catálogo','Catálogo'],['e-dados','🔌','Dados e API','Dados'],['e-projetos','🧪','Projetos','Projetos'],['e-conformidade','⚖️','LGPD','LGPD'],['e-faturas','💳','Faturas','Faturas'],['e-equipe','👥','Equipe','Equipe']];
+const PARENT={'e-dataset':'e-catalogo','e-projeto-novo':'e-projetos','contas':'painel'};
+function go(v){closeModal();S.view=v;render();window.scrollTo(0,0)}
+function home(){go(S.session==='titular'?'painel':S.session==='empresa'?(S.co.status==='ativa'?'e-home':'e-analise'):'landing')}
+function openLogin(t){S.loginTab=t;go('login')}
+function pubScroll(id){if(S.view!=='landing')go('landing');setTimeout(()=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth'})},30)}
+function logout(){S.session=null;go('landing');toast('Você saiu da sua conta.')}
+function chooseSignup(){modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><h2>Criar conta</h2><p class="sub">Quem é você?</p>
+  <div class="grid g2"><div class="card aud-c"><div class="aud-i">👤</div><h3>Pessoa física</h3><p class="small muted">Quero controlar e ser remunerado(a) pelos meus dados.</p><button class="btn pri" onclick="startSignup()">Continuar</button></div>
+  <div class="card aud-c"><div class="aud-i">🏢</div><h3>Empresa</h3><p class="small muted">Quero acessar dados consentidos e anonimizados.</p><button class="btn pri" onclick="startCoSignup()">Continuar</button></div></div>`)}
+function quick(t){
+  if(t==='titular'){if(!S.onboarded||S.user.email!==DEMO_T)setDemoTitular();S.session='titular';go('painel');toast('Entrou como titular de demonstração')}
+  else{if(S.co.email!==DEMO_CO)S.co=demoCo();S.session='empresa';go('e-home');toast('Entrou como empresa de demonstração')}}
+function setDemoTitular(){Object.assign(S,titularBlank());S.user={name:'Ana Souza',email:DEMO_T,cpf:'123.456.789-09',birth:'1992-05-14',pass:DEMO_PASS};
+  S.terms={date:today(),version:'1.0',marketing:false};S.onboarded=true;S.banks={aurora:true,nova:true};
+  hist('acc','Aceite dos Termos de Uso v1.0 e da Política de Privacidade v1.0');hist('acc','Contas conectadas via Open Finance: Banco Aurora e NovaBank')}
+
+function hashOf(){const v=S.view;return '#/'+v+(v==='cadastro'?'/'+S.onb:v==='cadastro-empresa'?'/'+S.eonb:v==='e-dataset'?'/'+S.dsSel:'')}
+function routeFromHash(){const p=location.hash.replace(/^#\/?/,'').split('/');if(!p[0])return;S.view=p[0];
+  if(p[0]==='cadastro'&&p[1])S.onb=+p[1];if(p[0]==='cadastro-empresa'&&p[1])S.eonb=+p[1];if(p[0]==='e-dataset'&&p[1])S.dsSel=p[1]}
+function guard(){const v=S.view;
+  if(T_VIEWS.includes(v)&&S.session!=='titular'){S.loginTab='titular';S.view='login';return}
+  if(v.startsWith('e-')){
+    if(S.session!=='empresa'){S.loginTab='empresa';S.view='login';return}
+    if(S.co.status!=='ativa'&&v!=='e-analise'){S.view='e-analise';return}
+    if(S.co.status==='ativa'&&v==='e-analise'){S.view='e-home';return}}
+  if(['login','cadastro','cadastro-empresa'].includes(v)&&S.session){S.view=S.session==='titular'?'painel':'e-home';return}
+  if(v==='cadastro'&&S.onb>1&&!S.user.email)S.onb=1;
+  if(v==='cadastro-empresa'&&S.eonb>1&&!(S.draft&&S.draft.name))S.eonb=1;
+  if(!VIEWS[S.view])S.view='landing'}
+window.addEventListener('popstate',()=>{closeModal();routeFromHash();render(true);window.scrollTo(0,0)});
+
+function renderTop(){
+  const t=document.getElementById('topbar'),bn=document.getElementById('bnav');
+  let items=[],cur=PARENT[S.view]||S.view,right='',mid='<span style="flex:1"></span>';
+  if(S.session==='titular'){items=TABS_T;right=`<span class="who">👤 ${S.user.name}</span><button class="btn sec sm" onclick="logout()">Sair</button>`}
+  else if(S.session==='empresa'){if(S.co.status==='ativa')items=TABS_E;right=`<span class="who">🏢 ${S.co.name}</span><button class="btn sec sm" onclick="logout()">Sair</button>`}
+  else{mid=`<nav class="tabs" style="flex:1"><button onclick="pubScroll('sec-titular')">Para você</button><button onclick="pubScroll('sec-empresa')">Para empresas</button><button onclick="pubScroll('sec-confianca')">Segurança</button></nav>`;
+    right=`<button class="btn ghost" onclick="openLogin('titular')">Entrar</button><button class="btn pri sm" onclick="chooseSignup()">Criar conta</button>`}
+  const badge=v=>{const n=v==='oportunidades'?newOppsCount():0;return n?`<span class="badge">${n}</span>`:''};
+  if(items.length)mid=`<nav class="tabs${items.length>5?' many':''}">${items.map(([v,ic,l])=>`<button class="${cur===v?'on':''}" ${cur===v?'aria-current="page"':''} onclick="go('${v}')"><span class="ic">${ic}</span>${l}${badge(v)}</button>`).join('')}</nav>`;
+  t.innerHTML=`<div class="logo" role="button" tabindex="0" onclick="home()"><i>◆</i>MyData-Bank${S.session==='empresa'?' <span class="pill acc">Empresas</span>':''}</div>${mid}<div class="row right">${right}</div>`;
+  let bi=items;if(items.length>5)bi=items.slice(0,4).concat([['__mais','☰','Mais','Mais']]);
+  bn.innerHTML=bi.map(([v,ic,l,s])=>`<button class="${cur===v||(v==='__mais'&&items.slice(4).some(x=>x[0]===cur))?'on':''}" onclick="${v==='__mais'?'moreMenu()':`go('${v}')`}"><span class="ic">${ic}</span>${s}${badge(v)}</button>`).join('');
+  bn.style.visibility=items.length?'visible':'hidden'}
+function moreMenu(){modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><h2>Mais opções</h2><ul class="list">${TABS_E.slice(4).map(([v,ic,l])=>`<li><a href="#" onclick="event.preventDefault();go('${v}')">${ic} ${l}</a></li>`).join('')}<li><a href="#" onclick="event.preventDefault();logout()">🚪 Sair</a></li></ul>`)}
+
+/* =====================================================================
+   ÁREA PÚBLICA
+   ===================================================================== */
+function vLanding(){return `
+<section class="hero">
+  <div>
+    <span class="pill pri">Open Finance · LGPD · Consentimento por finalidade</span>
+    <h1>Dados financeiros com <span class="hl">consentimento</span>, transparência e <span class="hl">valor para quem é dono deles</span>.</h1>
+    <p class="lead">O MyData-Bank conecta pessoas que escolhem compartilhar seus dados financeiros, sempre anonimizados, a empresas que precisam desses dados com base legal clara. Quem compartilha recebe 30% da receita.</p>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card aud-c"><div class="aud-i">👤</div><h3 style="margin:0">Sou pessoa física</h3><p class="small muted" style="margin:0 0 8px">Decida quem usa seus dados, acompanhe cada uso e receba por isso.</p>
+        <div class="row"><button class="btn pri" onclick="startSignup()">Criar conta</button><button class="btn ghost" onclick="pubScroll('sec-titular')">Como funciona ↓</button></div></div>
+      <div class="card aud-c"><div class="aud-i">🏢</div><h3 style="margin:0">Sou empresa</h3><p class="small muted" style="margin:0 0 8px">Datasets consentidos, anonimizados e auditáveis para crédito, pesquisa e IA.</p>
+        <div class="row"><button class="btn pri" onclick="startCoSignup()">Criar conta empresarial</button><button class="btn ghost" onclick="pubScroll('sec-empresa')">Saiba mais ↓</button></div></div>
+    </div>
+  </div>
+  <div class="card model"><h3>Como o valor circula</h3>
+    <div class="mstep"><span class="mi">🏢</span><div><b>Empresas</b><div class="small muted">pagam pelo acesso a datasets consentidos (a partir de R$ 3.000/mês)</div></div></div>
+    <div class="marrow">↓</div>
+    <div class="mstep hl2"><span class="mi">◆</span><div><b>MyData-Bank</b><div class="small muted">anonimiza, agrega (no mínimo 1.000 pessoas por recorte) e registra cada consentimento e cada uso</div></div></div>
+    <div class="marrow">↓ 30% de toda a receita</div>
+    <div class="mstep"><span class="mi">👤</span><div><b>Titulares</b><div class="small muted">decidem por finalidade, acompanham tudo e recebem o repasse</div></div></div>
+  </div>
+</section>
+
+<section class="blk" id="sec-titular">
+  <span class="pill pri">Para você</span><h2 style="margin-top:8px">Seus dados, suas regras</h2><p class="sub">Quatro passos, sempre com você no controle.</p>
+  <div class="flow">${[['1','Conecte','Autorize o compartilhamento pelo Open Finance, direto no app do seu banco. Nunca pedimos sua senha.'],
+    ['2','Escolha','Cada oportunidade responde a 6 perguntas: o quê, quem, para quê, por quanto tempo, quanto você recebe e como revogar.'],
+    ['3','Proteja','Seus dados viram estatística: anonimizados e misturados a pelo menos 1.000 pessoas.'],
+    ['4','Receba','30% da receita volta para os titulares. Acompanhe na carteira e resgate via Pix.']]
+    .map(s=>`<div class="card"><div class="row"><span class="step-n">${s[0]}</span><h3 style="margin:0">${s[1]}</h3></div><p class="small muted" style="margin:8px 0 0">${s[2]}</p></div>`).join('')}</div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>💸 Quanto vou receber?</h3><p class="small muted">Sendo honestos: com os datasets, hoje cerca de <b>R$ 2 a R$ 4 por mês</b>. Projetos especiais que você aceitar pagam <b>R$ 10 a R$ 25</b> por participação. O valor cresce conforme mais empresas usam os datasets.</p></div>
+    <div class="card"><h3>🚫 O que nunca fazemos</h3><p class="small muted">Vender dado identificado · usar para publicidade individual · usar para cobrança ou negativação · incluir você numa finalidade que você não autorizou.</p></div>
+    <div class="card"><h3>↩ Controle total</h3><p class="small muted">Revogue qualquer autorização em 1 clique, veja cada uso no histórico e exclua sua conta quando quiser.</p></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" onclick="startSignup()">Criar minha conta</button><button class="btn sec" onclick="openLogin('titular')">Já tenho conta</button></div>
+</section>
+
+<section class="blk" id="sec-empresa">
+  <span class="pill acc">Para empresas</span><h2 style="margin-top:8px">Dados financeiros com base legal clara, prontos para usar</h2>
+  <p class="sub">Para fintechs, bancos, seguradoras, consultorias, universidades e laboratórios de IA.</p>
+  <div class="grid g2">
+    <div class="card"><h3>😟 O problema hoje</h3><ul class="list small">
+      <li><span>•</span>Dados comprados de terceiros sem consentimento específico para a sua finalidade.</li>
+      <li><span>•</span>Risco de sanção da ANPD: até 2% do faturamento, limitado a R$ 50 milhões por infração (LGPD, art. 52).</li>
+      <li><span>•</span>Sem rastreabilidade: impossível provar de onde o dado veio e se a pessoa revogou.</li>
+      <li><span>•</span>Risco reputacional de usar dados de pessoas que nunca souberam disso.</li></ul></div>
+    <div class="card" style="border-color:#b7e0db"><h3>✅ Com o MyData-Bank</h3><ul class="list small">
+      <li><span>✓</span>Cada titular consentiu para a sua finalidade (LGPD, art. 7º, I e art. 8º, §4º).</li>
+      <li><span>✓</span>Prova de consentimento por versão, pronta para a auditoria e o DPO.</li>
+      <li><span>✓</span>Revogações removidas automaticamente a cada versão mensal.</li>
+      <li><span>✓</span>Anonimização de fábrica: faixas, ID por versão e no mínimo 1.000 pessoas por recorte.</li></ul></div>
+  </div>
+  <div class="sec-t">Datasets disponíveis</div>
+  <div class="grid g3">${DATASETS.map(d=>`<div class="card opp"><span class="pill pri">${purposeLbl(d.purpose)}</span><h3 style="margin:4px 0 0">${d.title}</h3>
+    <div class="small muted">${d.what}</div><div class="kpi">${num(d.holders)} <span class="small muted" style="font-weight:500">titulares</span></div>
+    <div class="cta"><button class="btn sec" onclick="openLogin('empresa')">Ver amostra no portal</button></div></div>`).join('')}</div>
+  <div class="sec-t">Como contratar</div>
+  <div class="grid g2">
+    <div class="card"><span class="pill pri">Assinatura</span><h3 style="margin-top:8px">Acesso a dataset</h3><div class="price">R$ 3.000 <small>/ mês por dataset</small></div>
+      <ul class="list small"><li>✓ Versão mensal via API ou download (CSV/Parquet)</li><li>✓ Dicionário de dados e prova de consentimento</li><li>✓ Revogações removidas automaticamente</li></ul></div>
+    <div class="card"><span class="pill acc">Projeto dedicado</span><h3 style="margin-top:8px">Estudo sob medida</h3><div class="price">a partir de R$ 12.000 <small>/ mês de projeto</small></div>
+      <ul class="list small"><li>✓ Recorte e variáveis definidos pela sua equipe</li><li>✓ Opt-in específico dos titulares, com recompensa por participação</li><li>✓ Processamento em ambiente confidencial: o dado bruto não sai</li></ul></div>
+  </div>
+  <div class="band" style="margin-top:16px"><div><h3 style="margin:0;color:#fff">Pronto para usar dados éticos?</h3><div class="small" style="opacity:.85">Cadastro com análise em até 2 dias úteis · piloto de 30 dias</div></div>
+    <div class="row"><button class="btn sec" onclick="startCoSignup()">Criar conta empresarial</button><button class="btn sec" onclick="toast('Um especialista entrará em contato (simulação)')">Falar com vendas</button></div></div>
+</section>
+
+<section class="blk" id="sec-confianca">
+  <span class="pill">Segurança e conformidade</span><h2 style="margin-top:8px">Construído sobre privacidade</h2><p class="sub">Privacidade desde a concepção (LGPD, art. 46).</p>
+  <div class="grid g4">${[['🏦','Open Finance','Conexão pelo padrão regulado do Banco Central. A senha do banco nunca passa por nós.'],
+    ['📜','LGPD','Consentimento livre, informado, por finalidade e revogável (arts. 7º, 8º e 18).'],
+    ['🔐','Ambiente confidencial','Processamento criptografado. Projetos dedicados rodam sem expor o dado bruto.'],
+    ['👤','Encarregado (DPO)','Canal direto: dpo@mydatabank-ficticio.com.br']]
+    .map(x=>`<div class="card"><div style="font-size:22px">${x[0]}</div><h3>${x[1]}</h3><p class="small muted" style="margin:0">${x[2]}</p></div>`).join('')}</div>
+</section>`}
+
+/* ---------- LOGIN ---------- */
+function vLogin(){const t=S.loginTab;return `<div class="narrow"><div class="card">
+  <h2>Entrar</h2><p class="sub">Acesse sua conta MyData-Bank.</p>
+  <div class="seg full">${[['titular','👤 Pessoa física'],['empresa','🏢 Empresa']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="S.loginTab='${k}';go('login')">${l}</button>`).join('')}</div>
+  <label class="f" for="le">E-mail${t==='empresa'?' corporativo':''}</label><input type="email" id="le" autocomplete="username"><div class="err" id="e_le"></div>
+  <label class="f" for="lp">Senha</label><input type="password" id="lp" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><div class="err" id="e_lp"></div>
+  <div class="row between" style="margin-top:6px"><label class="small row" style="gap:6px"><input type="checkbox"> Manter conectado</label><button class="btn ghost" onclick="toast('Enviamos um link de redefinição para o seu e-mail (simulação)')">Esqueci minha senha</button></div>
+  <button class="btn pri block" onclick="doLogin()">Entrar</button>
+  <div class="note" style="margin-top:14px">🧪 Demonstração: <b>${t==='titular'?DEMO_T:DEMO_CO}</b> · senha <b>${DEMO_PASS}</b> <button class="btn ghost" onclick="document.getElementById('le').value='${t==='titular'?DEMO_T:DEMO_CO}';document.getElementById('lp').value='${DEMO_PASS}'">Preencher</button></div>
+  <hr><p class="small center" style="margin:0">Ainda não tem conta? <a href="#" onclick="event.preventDefault();${t==='titular'?'startSignup()':'startCoSignup()'}">Criar conta ${t==='titular'?'de pessoa física':'empresarial'}</a></p>
+  ${t==='titular'?'<p class="small muted center" style="margin:8px 0 0">🔒 Esta é a senha do MyData-Bank. Nunca pedimos a senha do seu banco.</p>':''}
+  </div></div>`}
+function doLogin(){clearErr();const e=val('le').toLowerCase(),p=document.getElementById('lp').value;let ok=true;
+  if(!isEmail(e)){bad('le','Informe um e-mail válido.');ok=false}
+  if(!p){bad('lp','Informe sua senha.');ok=false}
+  if(!ok)return;
+  if(S.loginTab==='titular'){
+    if(e===DEMO_T&&p===DEMO_PASS){if(!S.onboarded||S.user.email!==DEMO_T)setDemoTitular()}
+    else if(!(S.onboarded&&e===S.user.email.toLowerCase()&&p===S.user.pass)){bad('lp','E-mail ou senha incorretos.');return}
+    S.session='titular';go('painel');toast(`Olá, ${first(S.user.name)}!`)}
+  else{
+    if(e===DEMO_CO&&p===DEMO_PASS){if(S.co.email!==DEMO_CO)S.co=demoCo()}
+    else if(!(e===S.co.email.toLowerCase()&&p===S.co.pass)){bad('lp','E-mail ou senha incorretos.');return}
+    S.session='empresa';coLog('Login no portal');go(S.co.status==='ativa'?'e-home':'e-analise')}}
+
+/* ---------- DOCUMENTOS LGPD ---------- */
+function docTermos(){modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><span class="pill">Versão 1.0 · vigente desde 01/12/2026</span><h2 style="margin-top:8px">Termos de Uso, em linguagem simples</h2>
+  <ul class="list small"><li><span>1.</span>O MyData-Bank intermedeia o compartilhamento <b>consentido</b> dos seus dados financeiros com empresas.</li>
+  <li><span>2.</span>Você é o dono dos seus dados. Cada uso depende de uma autorização sua, por finalidade, que pode ser revogada a qualquer momento.</li>
+  <li><span>3.</span>30% da receita de cada dataset é repassada aos titulares incluídos nele. Projetos dedicados pagam o valor informado antes do aceite.</li>
+  <li><span>4.</span>Você precisa ter <b>18 anos ou mais</b> e ser o titular das contas que conectar.</li>
+  <li><span>5.</span>Empresas assinam contrato que proíbe reidentificação e qualquer uso fora da finalidade autorizada.</li>
+  <li><span>6.</span>Você pode encerrar a conta quando quiser. Seus dados saem das próximas versões em até 24 h.</li></ul>`)}
+function docPolitica(){modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><span class="pill">Versão 1.0 · vigente desde 01/12/2026</span><h2 style="margin-top:8px">Política de Privacidade</h2>
+  <div class="tbl"><table class="small"><thead><tr><th>Dado</th><th>Para quê</th><th>Base legal (LGPD)</th></tr></thead><tbody>
+  <tr><td>Nome, e-mail, CPF, data de nascimento</td><td>Criar e proteger sua conta, confirmar a maioridade, evitar contas duplicadas</td><td>Execução de contrato (art. 7º, V)</td></tr>
+  <tr><td>Dados do Open Finance (contas, cartões, transações)</td><td>Montar datasets anonimizados <b>apenas</b> das finalidades que você autorizar</td><td>Consentimento específico (art. 7º, I e art. 8º)</td></tr>
+  <tr><td>Registros de acesso e de consentimento</td><td>Segurança e prova das suas escolhas</td><td>Obrigação legal e legítimo interesse (art. 7º, II e IX)</td></tr>
+  <tr><td>Chave Pix</td><td>Pagar seus repasses</td><td>Execução de contrato (art. 7º, V)</td></tr></tbody></table></div>
+  <h3 style="margin-top:14px">Seus direitos (art. 18)</h3><p class="small muted">Confirmar e acessar seus dados, corrigir, pedir a portabilidade, revogar consentimentos e pedir a exclusão. Tudo pela área Privacidade ou pelo encarregado: <b>dpo@mydatabank-ficticio.com.br</b>.</p>
+  <h3>Retenção</h3><p class="small muted">Dados de conta: enquanto ela existir. Registros de consentimento: 5 anos, para provar suas escolhas.</p>`)}
+function docEmpresa(t){const T={contrato:['Contrato de Licença de Dados','Licença de uso dos datasets assinados, por finalidade, com versão mensal. Proíbe revenda, reidentificação e uso fora da finalidade declarada. Prevê auditoria pelo MyData-Bank.'],
+  dpa:['Acordo de Tratamento de Dados (DPA)','Define os papéis dos agentes de tratamento (LGPD, arts. 37 a 39), as medidas de segurança, a notificação de incidentes em até 48 h e a eliminação dos dados ao fim do contrato.'],
+  decl:['Declaração de não reidentificação','A empresa declara que não tentará identificar titulares, nem cruzar datasets com outras bases para esse fim, sob pena de rescisão e responsabilização.']}[t];
+  modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><span class="pill">Versão 1.0</span><h2 style="margin-top:8px">${T[0]}</h2><p>${T[1]}</p><p class="small muted">Documento simulado para fins acadêmicos.</p>`)}
+
+/* ---------- CADASTRO TITULAR ---------- */
+function startSignup(){closeModal();if(S.session){toast('Saia da conta atual para criar uma nova.');return}
+  if(S.onboarded&&!confirm('Já existe uma conta de titular nesta demonstração. Criar uma nova substitui a atual. Continuar?'))return;
+  Object.assign(S,titularBlank());go('cadastro')}
+function vSignup(){const st=S.onb,u=S.user;
+  const labels=['Conta','Termos e LGPD','Privacidade','Bancos'];
+  const bar=`<div class="stepper">${labels.map((_,i)=>`<div class="${i<st?'on':''}"></div>`).join('')}</div><div class="steps-lbl">${labels.map((l,i)=>`<span class="${i+1===st?'on':''}">${i+1} · ${l}</span>`).join('')}</div>`;
+  let b='';
+  if(st===1)b=`<h2>Crie sua conta</h2><p class="sub">Leva 2 minutos. Seus dados de cadastro nunca são compartilhados com empresas.</p>
+    <label class="f" for="fn">Nome completo</label><input type="text" id="fn" value="${u.name}" autocomplete="name"><div class="err" id="e_fn"></div>
+    <label class="f" for="fe">E-mail</label><input type="email" id="fe" value="${u.email}" autocomplete="email"><div class="err" id="e_fe"></div>
+    <div class="grid g2" style="gap:0 14px"><div><label class="f" for="fc">CPF</label><input type="text" id="fc" value="${u.cpf}" inputmode="numeric" placeholder="000.000.000-00" oninput="this.value=maskCpf(this.value)"><div class="err" id="e_fc"></div><div class="hint">Para teste: 123.456.789-09</div></div>
+    <div><label class="f" for="fb">Data de nascimento</label><input type="date" id="fb" value="${u.birth}" max="${new Date().toISOString().slice(0,10)}"><div class="err" id="e_fb"></div><div class="hint">Só para maiores de 18 anos.</div></div></div>
+    <div class="grid g2" style="gap:0 14px"><div><label class="f" for="fp">Senha</label><input type="password" id="fp" autocomplete="new-password"><div class="err" id="e_fp"></div><div class="hint">Mínimo de 8 caracteres, com letras e números.</div></div>
+    <div><label class="f" for="fp2">Confirme a senha</label><input type="password" id="fp2" autocomplete="new-password"><div class="err" id="e_fp2"></div></div></div>
+    <div class="row between" style="margin-top:16px"><button class="btn sec" onclick="go('landing')">Cancelar</button><button class="btn pri" onclick="signup1()">Continuar →</button></div>
+    <p class="small center" style="margin:14px 0 0">Já tem conta? <a href="#" onclick="event.preventDefault();openLogin('titular')">Entrar</a></p>`;
+  if(st===2)b=`<h2>Termos e proteção de dados</h2><p class="sub">Leia e marque para continuar. Nada vem pré-marcado.</p>
+    <div class="grid g2"><div class="card"><h3>📄 Termos de Uso</h3><p class="small muted">Como a plataforma funciona, o repasse de 30% e as regras para as empresas.</p><button class="btn sec sm" onclick="docTermos()">Ler (2 min)</button></div>
+    <div class="card"><h3>🔒 Política de Privacidade</h3><p class="small muted">Que dados tratamos, para quê, com qual base legal, e os seus direitos.</p><button class="btn sec sm" onclick="docPolitica()">Ler (3 min)</button></div></div>
+    <div style="margin-top:14px">
+    <label class="chk req"><input type="checkbox" id="t1" onchange="lgpdBtn()"><span><b>Li e aceito os Termos de Uso</b> (v1.0) <span class="pill">obrigatório</span></span></label>
+    <label class="chk req"><input type="checkbox" id="t2" onchange="lgpdBtn()"><span><b>Li a Política de Privacidade</b> (v1.0) e entendi como meus dados de cadastro são tratados <span class="pill">obrigatório</span></span></label>
+    <label class="chk"><input type="checkbox" id="t3"><span>Aceito receber novidades e novas oportunidades por e-mail <span class="pill">opcional</span><br><span class="small muted">Você pode desligar quando quiser em Privacidade.</span></span></label></div>
+    <div class="note">ℹ️ Este aceite <b>não autoriza</b> o compartilhamento dos seus dados financeiros. Esse consentimento é pedido <b>separadamente, para cada finalidade</b>, e pode ser revogado a qualquer momento (LGPD, art. 8º, §4º e §5º).</div>
+    <div class="row between" style="margin-top:16px"><button class="btn sec" onclick="S.onb=1;go('cadastro')">← Voltar</button><button class="btn pri" id="tbtn" disabled onclick="signup2()">Aceitar e continuar →</button></div>`;
+  if(st===3)b=`<h2>Suas preferências de privacidade</h2><p class="sub">Escolha de quais <b>finalidades</b> você aceita receber oportunidades. Dá para mudar depois.</p>
+    ${PURPOSES.map(p=>`<label class="chk"><input type="checkbox" ${S.allowed.includes(p.id)?'checked':''} onchange="togAllowed('${p.id}',this.checked)"><span><b>${p.label}</b></span></label>`).join('')}
+    <label class="chk" style="background:var(--warn-l);border-color:#f4d3a6"><input type="checkbox" ${S.blockSensitive?'checked':''} onchange="S.blockSensitive=this.checked;save()"><span><b>Bloquear categorias sensíveis</b><br><span class="small muted">Gastos com saúde, religião, doações e apostas nunca entram em nenhum dataset sem uma autorização separada.</span></span></label>
+    <div class="row between" style="margin-top:16px"><button class="btn sec" onclick="S.onb=2;go('cadastro')">← Voltar</button><button class="btn pri" onclick="S.onb=4;go('cadastro')">Continuar →</button></div>`;
+  if(st===4)b=`<h2>Conecte suas contas via Open Finance</h2><p class="sub">Você será levado ao ambiente do seu banco para autorizar. <b>Nunca pedimos a sua senha.</b></p>
+    ${bankList()}
+    <div class="note" style="margin-top:10px">ℹ️ Conectar <b>não autoriza</b> nenhum uso. Seus dados só entram num dataset depois que você aceitar uma oportunidade específica.</div>
+    <div class="row between" style="margin-top:16px"><button class="btn sec" onclick="S.onb=3;go('cadastro')">← Voltar</button><button class="btn pri" ${Object.keys(S.banks).length?'':'disabled'} onclick="finishSignup()">Concluir e ver meu painel →</button></div>`;
+  return `<div class="mid"><div class="card">${bar}${b}</div></div>`}
+function signup1(){clearErr();let ok=true;const n=val('fn'),e=val('fe').toLowerCase(),c=val('fc'),b=val('fb'),p=document.getElementById('fp').value,p2=document.getElementById('fp2').value;
+  if(n.split(/\s+/).filter(Boolean).length<2){bad('fn','Informe nome e sobrenome.');ok=false}
+  if(!isEmail(e)){bad('fe','E-mail inválido. Ex.: nome@provedor.com');ok=false}
+  if(!cpfOk(c)){bad('fc','CPF inválido. Confira os números.');ok=false}
+  if(!b){bad('fb','Informe sua data de nascimento.');ok=false}
+  else{const a=ageOf(b);if(isNaN(a)||a>110){bad('fb','Data de nascimento inválida.');ok=false}
+    else if(a<18){bad('fb',`Você tem ${a} anos. O MyData-Bank é exclusivo para maiores de 18 anos.`);ok=false}}
+  if(p.length<8||!/\d/.test(p)||!/[a-zA-Z]/.test(p)){bad('fp','A senha precisa de 8 caracteres ou mais, com letras e números.');ok=false}
+  if(p!==p2){bad('fp2','As senhas não conferem.');ok=false}
+  if(!ok){const f=document.querySelector('.bad');if(f)f.focus();return}
+  S.user={name:n,email:e,cpf:c,birth:b,pass:p};S.onb=2;go('cadastro')}
+function lgpdBtn(){document.getElementById('tbtn').disabled=!(checked('t1')&&checked('t2'))}
+function signup2(){if(!(checked('t1')&&checked('t2')))return;S.terms={date:today(),version:'1.0',marketing:checked('t3')};
+  hist('acc','Aceite dos Termos de Uso v1.0 e da Política de Privacidade v1.0'+(S.terms.marketing?' · comunicações: sim':' · comunicações: não'));S.onb=3;go('cadastro')}
+function togAllowed(id,on){S.allowed=on?[...new Set([...S.allowed,id])]:S.allowed.filter(x=>x!==id);save()}
+function bankList(){return BANKS.map(b=>`<div class="bank"><div class="bl" style="background:${b.color}">${b.ini}</div><div style="flex:1"><b>${b.name}</b><div class="small muted">${S.banks[b.id]?'Conectado · contas, cartão e transações · válido por 12 meses':'Não conectado'}</div></div>
+  ${S.banks[b.id]?(S.onboarded?`<button class="btn danger sm" onclick="disconnectBank('${b.id}')">Desconectar</button>`:'<span class="pill ok">✓ Conectado</span>'):`<button class="btn sec sm" onclick="connectBank('${b.id}')">Conectar</button>`}</div>`).join('')}
+function connectBank(id){const b=BANKS.find(x=>x.id===id);
+  modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button>
+  <div class="row"><div class="bl" style="background:${b.color}">${b.ini}</div><div><b>${b.name}</b><div class="small muted">Ambiente seguro do banco (simulação do fluxo Open Finance)</div></div></div><hr>
+  <p><b>MyData-Bank</b> está pedindo para acessar:</p>
+  <ul class="list small"><li>✓ Dados cadastrais básicos</li><li>✓ Saldos e extratos de conta</li><li>✓ Faturas de cartão de crédito</li></ul>
+  <p class="small muted">Validade: 12 meses · Você pode cancelar no app do banco ou no MyData-Bank.</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="doConnect('${id}')">Confirmar no ${b.name}</button></div>`)}
+function doConnect(id){S.banks[id]=true;hist('acc',`Conta conectada via Open Finance: ${BANKS.find(b=>b.id===id).name}`);closeModal();render();toast('Conta conectada com sucesso')}
+function disconnectBank(id){if(Object.keys(S.banks).length<=1){toast('Mantenha pelo menos uma conta conectada, ou exclua sua conta em Privacidade.');return}
+  delete S.banks[id];hist('rev',`Conta desconectada: ${BANKS.find(b=>b.id===id).name}`);render();toast('Conta desconectada')}
+function finishSignup(){S.onboarded=true;S.session='titular';hist('acc','Cadastro concluído');go('painel');toast('Conta criada! Veja seus primeiros passos.')}
+
+/* ---------- CADASTRO EMPRESA ---------- */
+function startCoSignup(){closeModal();if(S.session){toast('Saia da conta atual para criar uma conta empresarial.');return}S.draft={purposes:[]};S.eonb=1;go('cadastro-empresa')}
+function vCoSignup(){const st=S.eonb,d=S.draft||{};const labels=['Empresa','Responsável','Uso e contratos'];
+  const bar=`<div class="stepper">${labels.map((_,i)=>`<div class="${i<st?'on':''}"></div>`).join('')}</div><div class="steps-lbl">${labels.map((l,i)=>`<span class="${i+1===st?'on':''}">${i+1} · ${l}</span>`).join('')}</div>`;
+  let b='';
+  if(st===1)b=`<h2>Conta empresarial</h2><p class="sub">Todo cadastro passa por uma análise (KYB) antes de liberar o acesso aos dados.</p>
+    <label class="f" for="cn">Razão social</label><input type="text" id="cn" value="${d.name||''}"><div class="err" id="e_cn"></div>
+    <div class="grid g2" style="gap:0 14px"><div><label class="f" for="cj">CNPJ</label><input type="text" id="cj" value="${d.cnpj||''}" inputmode="numeric" placeholder="00.000.000/0000-00" oninput="this.value=maskCnpj(this.value)"><div class="err" id="e_cj"></div></div>
+    <div><label class="f" for="cs">Setor</label><select id="cs"><option value="">Selecione…</option>${['Fintech','Banco','Seguradora','Consultoria / pesquisa de mercado','Universidade / centro de pesquisa','Laboratório de IA','Varejo','Outro'].map(x=>`<option ${d.sector===x?'selected':''}>${x}</option>`).join('')}</select><div class="err" id="e_cs"></div></div></div>
+    <label class="f" for="cz">Porte</label><select id="cz">${['Micro (até 9 pessoas)','Pequena (10 a 49 pessoas)','Média (50 a 249 pessoas)','Grande (250+ pessoas)'].map(x=>`<option ${d.size===x?'selected':''}>${x}</option>`).join('')}</select>
+    <div class="row between" style="margin-top:16px"><button class="btn sec" onclick="go('landing')">Cancelar</button><button class="btn pri" onclick="co1()">Continuar →</button></div>
+    <p class="small center" style="margin:14px 0 0">Já tem conta? <a href="#" onclick="event.preventDefault();openLogin('empresa')">Entrar</a></p>`;
+  if(st===2)b=`<h2>Responsável pela conta</h2><p class="sub">Esta pessoa será a administradora e poderá convidar a equipe.</p>
+    <div class="grid g2" style="gap:0 14px"><div><label class="f" for="rn">Nome completo</label><input type="text" id="rn" value="${d.resp||''}"><div class="err" id="e_rn"></div></div>
+    <div><label class="f" for="rr">Cargo</label><input type="text" id="rr" value="${d.role||''}" placeholder="Ex.: Head de Dados"><div class="err" id="e_rr"></div></div></div>
+    <label class="f" for="re">E-mail corporativo</label><input type="email" id="re" value="${d.email||''}"><div class="err" id="e_re"></div><div class="hint">Use o domínio da empresa (e-mails gratuitos não são aceitos).</div>
+    <div class="grid g2" style="gap:0 14px"><div><label class="f" for="rp">Senha</label><input type="password" id="rp"><div class="err" id="e_rp"></div><div class="hint">Mínimo de 8 caracteres, com letras e números.</div></div>
+    <div><label class="f" for="rp2">Confirme a senha</label><input type="password" id="rp2"><div class="err" id="e_rp2"></div></div></div>
+    <div class="row between" style="margin-top:16px"><button class="btn sec" onclick="S.eonb=1;go('cadastro-empresa')">← Voltar</button><button class="btn pri" onclick="co2()">Continuar →</button></div>`;
+  if(st===3)b=`<h2>Uso pretendido e contratos</h2><p class="sub">Só liberamos datasets compatíveis com as finalidades declaradas aqui.</p>
+    <label class="f">Finalidades de uso</label>${PURPOSES.map(p=>`<label class="chk"><input type="checkbox" class="cpur" value="${p.id}" ${(d.purposes||[]).includes(p.id)?'checked':''}><span>${p.label}</span></label>`).join('')}<div class="err" id="e_cpur"></div>
+    <label class="f" for="cd">Descreva como os dados serão usados</label><textarea id="cd" placeholder="Ex.: treinar um modelo de score para clientes sem histórico em birô">${d.desc||''}</textarea><div class="err" id="e_cd"></div>
+    <label class="f">Contratos</label>
+    <label class="chk req"><input type="checkbox" id="k1"><span>Li e aceito o <a href="#" onclick="event.preventDefault();event.stopPropagation();docEmpresa('contrato')">Contrato de Licença de Dados</a> (v1.0)</span></label>
+    <label class="chk req"><input type="checkbox" id="k2"><span>Li e aceito o <a href="#" onclick="event.preventDefault();event.stopPropagation();docEmpresa('dpa')">Acordo de Tratamento de Dados (DPA)</a>, conforme a LGPD</span></label>
+    <label class="chk req"><input type="checkbox" id="k3"><span>Assino a <a href="#" onclick="event.preventDefault();event.stopPropagation();docEmpresa('decl')">Declaração de não reidentificação</a> e de uso exclusivo para as finalidades declaradas</span></label>
+    <label class="chk req"><input type="checkbox" id="k4"><span>Estou ciente de que os acessos são registrados e podem ser auditados</span></label><div class="err" id="e_k"></div>
+    <div class="row between" style="margin-top:16px"><button class="btn sec" onclick="S.eonb=2;go('cadastro-empresa')">← Voltar</button><button class="btn pri" onclick="co3()">Enviar para análise</button></div>`;
+  return `<div class="mid"><div class="card">${bar}${b}</div></div>`}
+function co1(){clearErr();let ok=true;const n=val('cn'),c=val('cj'),s=val('cs');
+  if(n.length<3){bad('cn','Informe a razão social.');ok=false}
+  if(c.replace(/\D/g,'').length!==14){bad('cj','O CNPJ deve ter 14 dígitos.');ok=false}
+  if(!s){bad('cs','Selecione o setor.');ok=false}
+  if(!ok)return;Object.assign(S.draft,{name:n,cnpj:c,sector:s,size:val('cz')});S.eonb=2;go('cadastro-empresa')}
+function co2(){clearErr();let ok=true;const n=val('rn'),r=val('rr'),e=val('re').toLowerCase(),p=document.getElementById('rp').value,p2=document.getElementById('rp2').value;
+  if(n.split(/\s+/).filter(Boolean).length<2){bad('rn','Informe nome e sobrenome.');ok=false}
+  if(!r){bad('rr','Informe o cargo.');ok=false}
+  if(!isEmail(e)){bad('re','E-mail inválido.');ok=false}else if(FREE_MAIL.test(e)){bad('re','Use um e-mail corporativo, não um provedor gratuito.');ok=false}
+  if(p.length<8||!/\d/.test(p)||!/[a-zA-Z]/.test(p)){bad('rp','Mínimo de 8 caracteres, com letras e números.');ok=false}
+  if(p!==p2){bad('rp2','As senhas não conferem.');ok=false}
+  if(!ok)return;Object.assign(S.draft,{resp:n,role:r,email:e,pass:p});S.eonb=3;go('cadastro-empresa')}
+function co3(){clearErr();let ok=true;const pur=[...document.querySelectorAll('.cpur:checked')].map(x=>x.value),d=val('cd');
+  if(!pur.length){document.getElementById('e_cpur').textContent='Selecione pelo menos uma finalidade.';ok=false}
+  if(d.length<20){bad('cd','Descreva o uso com pelo menos 20 caracteres. Isso fica registrado e é auditável.');ok=false}
+  if(!['k1','k2','k3','k4'].every(checked)){document.getElementById('e_k').textContent='É preciso aceitar os quatro termos para continuar.';ok=false}
+  if(!ok)return;const D=S.draft;
+  S.co={status:'analise',name:D.name,cnpj:D.cnpj,sector:D.sector,size:D.size,resp:D.resp,role:D.role,email:D.email,pass:D.pass,purposes:pur,desc:d,docs:today(),
+    subs:[],invoices:[],team:[{name:D.resp,email:D.email,role:'Administrador(a)',st:'Ativo'}],log:[],apiKey:'mdb_live_'+Math.random().toString(16).slice(2,16),keyShown:false,keyViewed:false,proofDl:false,apiCalls:0};
+  coLog('Cadastro enviado para análise · contratos v1.0 aceitos');S.session='empresa';S.draft={};go('e-analise')}
+function vEAnalise(){const c=S.co;return `<div class="mid"><div class="card">
+  <span class="pill warn">Em análise</span><h2 style="margin-top:8px">Recebemos o cadastro da ${c.name}</h2><p class="sub">A análise leva até 2 dias úteis. Avisaremos em ${c.email}.</p>
+  ${[['Cadastro e contratos recebidos',true],['CNPJ ativo na Receita Federal (consulta simulada)',true],['Verificação de sócios e pessoas politicamente expostas',false],['Compatibilidade das finalidades declaradas',false]]
+   .map(x=>`<div class="check ${x[1]?'done':''}"><span class="bx">${x[1]?'✓':''}</span><span style="flex:1">${x[0]}</span>${x[1]?'':'<span class="pill">pendente</span>'}</div>`).join('')}
+  <div class="okbox" style="margin-top:14px"><b>Finalidades declaradas:</b> ${c.purposes.map(purposeLbl).join(' · ')}</div>
+  <div class="row between" style="margin-top:16px"><button class="btn sec" onclick="logout()">Sair</button><button class="btn pri" onclick="approveCo()">🧪 Aprovar cadastro (simulação)</button></div></div></div>`}
+function approveCo(){S.co.status='ativa';coLog('Cadastro aprovado · acesso liberado');go('e-home');toast('Cadastro aprovado! Bem-vindo(a) ao portal.')}
+
+/* =====================================================================
+   ÁREA DO TITULAR
+   ===================================================================== */
+function vPainel(){const a=activeC();const est=a.reduce((s,c)=>{const o=opp(c.oppId);return s+(o&&o.type==='dataset'?o.reward:0)},0);
+  const steps=[[Object.keys(S.banks).length>0,'Conectar uma conta pelo Open Finance',"go('contas')"],[S.seenPreview,'Ver o que uma empresa recebe sobre você',"go('privacidade')"],
+    [S.consents.length>0,'Autorizar sua primeira oportunidade',"go('oportunidades')"],[S.ledger.some(l=>l.amount>0&&/Repasse/.test(l.desc)),'Receber seu primeiro repasse mensal',"go('carteira')"],
+    [S.consents.some(c=>c.status==='revogado'),'Saber revogar um consentimento',"go('consentimentos')"]];
+  const nb=S.projects.filter(p=>p.status==='coletando'&&!isActive(p.id)&&!S.declined.includes(p.id)&&!blocked(projOpp(p)));
+  return `<h2>Olá, ${first(S.user.name)} 👋</h2><p class="sub">Tudo o que acontece com seus dados, em um só lugar.</p>
+  ${checklist('Primeiros passos',steps)}
+  <div class="grid g4">${kpi('Saldo disponível',brl(S.balance),`<button class="btn ghost" onclick="go('carteira')">Ver carteira →</button>`)}
+    ${kpi('Consentimentos ativos',a.length,`<button class="btn ghost" onclick="go('consentimentos')">Gerenciar →</button>`)}
+    ${kpi('Estimativa mensal (datasets)',brl(est),'<span class="small muted">com os consentimentos atuais</span>')}
+    ${kpi('Oportunidades para você',newOppsCount(),`<button class="btn ghost" onclick="go('oportunidades')">Avaliar →</button>`)}</div>
+  ${nb.length?`<div class="note" style="margin-top:14px">🆕 Novo projeto dedicado: <b>${nb[nb.length-1].title}</b> · ${brl(nb[nb.length-1].reward)} por participação · <a href="#" onclick="event.preventDefault();oppDetail('${nb[nb.length-1].id}')">ver</a></div>`:''}
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="row between"><h3 style="margin:0 0 10px">Atividade recente</h3>${S.history.length>4?`<button class="btn ghost" onclick="S.cTab='historico';go('consentimentos')">Ver histórico completo →</button>`:''}</div>${timeline(4)}</div>
+    <div class="card"><div class="row between"><h3 style="margin:0">Contas conectadas</h3><button class="btn ghost" onclick="go('contas')">Gerenciar →</button></div>
+      ${BANKS.filter(b=>S.banks[b.id]).map(b=>`<div class="bank" style="margin-top:10px"><div class="bl" style="background:${b.color}">${b.ini}</div><div style="flex:1"><b>${b.name}</b><div class="small muted">Open Finance · válido por 12 meses</div></div><span class="pill ok">Ativo</span></div>`).join('')}</div>
+  </div>`}
+function vContas(){return `${crumb('painel','Voltar ao painel')}<h2>Contas conectadas</h2><p class="sub">Contas que você autorizou pelo Open Finance. Conectar não autoriza nenhum uso dos dados.</p>
+  <div class="card mid" style="margin:0">${bankList()}</div>`}
+const TAGS={acc:'Conta',ok:'Autorização',rev:'Revogação',dec:'Recusa',use:'Uso dos dados',pay:'Pagamento'};
+function timeline(n,filter){let h=S.history;if(filter&&filter!=='todos')h=h.filter(x=>x.type===filter);h=h.slice(0,n||999);
+  if(!h.length)return '<div class="empty">Nenhuma atividade aqui ainda.</div>';
+  return `<div class="tl">${h.map(x=>`<div class="it ${x.type}"><div class="small muted">${x.date}<span class="tag ${x.type}">${TAGS[x.type]||''}</span></div><div>${x.text}</div></div>`).join('')}</div>`}
+
+/* ---------- oportunidades ---------- */
+function oppCard(o){const act=isActive(o.id),bl=blocked(o),dec=S.declined.includes(o.id);let status='',cta='';
+  if(act){status='<span class="pill ok">✓ Autorizado</span>';cta=`<button class="btn sec" onclick="oppDetail('${o.id}')">Ver detalhes ou revogar</button>`}
+  else if(bl){status='<span class="pill warn">Bloqueado por você</span>';cta=`<button class="btn sec" onclick="go('privacidade')">Ajustar preferências</button>`}
+  else if(dec){status='<span class="pill">Recusado</span>';cta=`<button class="btn sec" onclick="oppDetail('${o.id}')">Reconsiderar</button>`}
+  else cta=`<button class="btn pri" onclick="oppDetail('${o.id}')">Ver as 6 respostas e decidir</button>`;
+  return `<div class="card opp ${bl||dec?'dim':''}"><div class="row between"><span class="pill ${o.type==='dataset'?'pri':'acc'}">${o.type==='dataset'?'Dataset · mensal':'Projeto · pontual'}</span>${status}</div>
+    <h3 style="margin:4px 0 0">${o.title}</h3><div class="small muted"><b>Quem:</b> ${o.buyer}</div><div class="small muted"><b>Para quê:</b> ${o.why}</div>
+    ${bl?`<div class="small" style="color:var(--warn)">${o.sensitive&&S.blockSensitive?'Envolve categoria sensível (saúde), que você bloqueou.':'Você desativou a finalidade “'+purposeLbl(o.purpose)+'”.'}</div>`:''}
+    <div class="rw">${o.rewardTxt}</div><div class="cta">${cta}</div></div>`}
+function vOpps(){const f=S.oppFilter;const list=allOpps().filter(o=>f==='todos'||o.type===f);
+  const avail=list.filter(o=>!isActive(o.id)&&!blocked(o)&&!S.declined.includes(o.id)),mine=list.filter(o=>isActive(o.id)),other=list.filter(o=>!isActive(o.id)&&(blocked(o)||S.declined.includes(o.id)));
+  const sec=(t,arr,empty)=>`<div class="sec-t">${t} <span class="n">${arr.length}</span></div>${arr.length?`<div class="grid g3">${arr.map(oppCard).join('')}</div>`:`<div class="card empty">${empty}</div>`}`;
+  return `${crumb('painel','Voltar ao painel')}<div class="row between"><div><h2>Oportunidades</h2><p class="sub" style="margin-bottom:4px">Cada uma responde a 6 perguntas antes de você decidir. Recusar não tem penalidade.</p></div>
+  <div class="seg">${[['todos','Todas'],['dataset','Datasets (mensal)'],['projeto','Projetos (pontual)']].map(([k,l])=>`<button class="${f===k?'on':''}" onclick="S.oppFilter='${k}';go('oportunidades')">${l}</button>`).join('')}</div></div>
+  ${sec('Para você decidir',avail,'Nenhuma oportunidade nova agora. Avisaremos quando surgir uma compatível com suas preferências.')}
+  ${mine.length?sec('Autorizadas por você',mine,''):''}${other.length?sec('Recusadas ou bloqueadas',other,''):''}`}
+function oppDetail(id){const o=opp(id);if(!o)return;const act=isActive(id),bl=blocked(o);
+  modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><span class="pill ${o.type==='dataset'?'pri':'acc'}">${o.type==='dataset'?'Dataset · mensal':'Projeto · pontual'}</span>
+  <h2 style="margin-top:8px">${o.title}</h2><p class="sub">Leia as 6 respostas. Se algo não estiver claro, não autorize.</p>
+  <div class="q6"><div><b>1 · O quê?</b>${o.what}</div><div><b>2 · Quem?</b>${o.buyer}<br><span class="small muted">Cada uso aparece no seu histórico.</span></div>
+    <div><b>3 · Para quê?</b>${o.why}<br><span class="small muted">Qualquer outro uso é proibido em contrato.</span></div><div><b>4 · Por quanto tempo?</b>${o.time}</div>
+    <div><b>5 · Quanto recebo?</b><b style="font-size:16px;text-transform:none;letter-spacing:0;color:var(--ink)">${o.rewardTxt}</b><span class="small muted">${o.calc}</span></div>
+    <div><b>6 · Como revogo?</b>Em Consentimentos → “Revogar”. Seus dados saem das próximas versões em até 24 h.</div></div>
+  ${o.sensitive?`<div class="warnbox" style="margin-top:12px">⚠️ Envolve <b>categoria sensível (saúde)</b>. ${S.blockSensitive?`Você bloqueou categorias sensíveis. Para participar, desbloqueie em <a href="#" onclick="event.preventDefault();go('privacidade')">Privacidade</a>.`:'Você permitiu categorias sensíveis.'}</div>`:''}
+  ${!S.allowed.includes(o.purpose)?`<div class="warnbox" style="margin-top:12px">Você desativou a finalidade “${purposeLbl(o.purpose)}”. <a href="#" onclick="event.preventDefault();go('privacidade')">Ajustar preferências</a></div>`:''}
+  <details style="margin-top:14px" ontoggle="if(this.open){S.seenPreview=true;save()}"><summary><b>🕶 Ver o que a empresa recebe sobre você</b></summary>${previewBlock()}</details>
+  <div class="modal-foot"><div class="row between"><span class="small muted">Recusar não tem penalidade.</span><div class="row">${act?`<button class="btn danger" onclick="askRevoke('${id}')">Revogar</button>`:`<button class="btn sec" onclick="decline('${id}')">Agora não</button><button class="btn pri" ${bl?'disabled':''} onclick="authorize('${id}')">Autorizar</button>`}</div></div></div>`)}
+function authorize(id){const o=opp(id);S.consents.push({oppId:id,date:today(),status:'ativo'});S.declined=S.declined.filter(x=>x!==id);
+  hist('ok',`Você autorizou <b>${o.title}</b> <span class="muted">· ${o.buyer}</span>`);
+  const p=S.projects.find(x=>x.id===id);if(p){p.joined++;p.shown++}
+  if(o.type==='projeto'){S.balance+=o.reward;S.ledger.unshift({date:today(),desc:`Participação no projeto: ${o.title}`,amount:o.reward});hist('pay',`<b>+ ${brl(o.reward)}</b> pela participação em ${o.title}`)}
+  render();
+  modal(`<div class="done-ic">✓</div><h2>Autorizado</h2><p class="sub">“${o.title}” · ${o.buyer}</p><h3>O que acontece agora</h3><ul class="list small">
+   ${o.type==='dataset'?`<li><span>📅</span>Seus dados entram, anonimizados, na próxima versão mensal do dataset.</li><li><span>💰</span>Você recebe <b>${o.rewardTxt}</b> enquanto estiver autorizado.</li>`
+    :`<li><span>💰</span><b>${brl(o.reward)}</b> já foram creditados na sua carteira.</li><li><span>📅</span>A coleta é única, e o uso tem prazo para terminar.</li>`}
+   <li><span>🔎</span>Cada uso aparece no seu histórico.</li><li><span>↩</span>Você pode revogar quando quiser, em Consentimentos.</li></ul>
+  <div class="modal-foot"><div class="row" style="justify-content:flex-end"><button class="btn sec" onclick="go('consentimentos')">Ver meus consentimentos</button>${o.type==='projeto'?`<button class="btn sec" onclick="go('carteira')">Ver carteira</button>`:''}<button class="btn pri" onclick="closeModal()">Continuar</button></div></div>`)}
+function decline(id){if(!S.declined.includes(id))S.declined.push(id);const p=S.projects.find(x=>x.id===id);if(p){p.declined++;p.shown++}
+  hist('dec',`Você recusou <b>${opp(id).title}</b>. Nada foi compartilhado`);closeModal();render();toast('Recusado. Nada foi compartilhado.')}
+
+/* ---------- consentimentos ---------- */
+function vConsents(){const t=S.cTab,act=S.consents.filter(c=>c.status==='ativo'),old=S.consents.filter(c=>c.status!=='ativo');
+  const row=c=>{const o=opp(c.oppId);if(!o)return '';const on=c.status==='ativo';return `<div class="ccard"><div><div class="row"><b>${o.title}</b>${on?'<span class="pill ok">Ativo</span>':`<span class="pill bad">Revogado em ${c.revokedAt}</span>`}</div>
+    <div class="small muted">${o.buyer} · ${purposeLbl(o.purpose)} · desde ${c.date}${on&&o.type==='dataset'?' · '+o.rewardTxt:''}</div></div>
+    <div>${on?`<button class="btn danger" onclick="askRevoke('${c.oppId}')">Revogar</button>`:(isActive(c.oppId)?'':`<button class="btn sec" onclick="oppDetail('${c.oppId}')">Reautorizar</button>`)}</div></div>`};
+  let body='';
+  if(t==='ativos')body=act.length?act.slice().reverse().map(row).join(''):`<div class="empty">Nenhum consentimento ativo. <a href="#" onclick="event.preventDefault();go('oportunidades')">Ver oportunidades</a></div>`;
+  if(t==='encerrados')body=old.length?old.slice().reverse().map(row).join(''):'<div class="empty">Você ainda não revogou nenhum consentimento.</div>';
+  if(t==='historico')body=`<div class="row between" style="margin-bottom:12px"><div class="chips">${[['todos','Tudo'],['ok','Autorizações'],['use','Usos'],['pay','Pagamentos'],['rev','Revogações'],['acc','Conta']].map(([k,l])=>`<button class="chip ${S.hFilter===k?'on':''}" onclick="S.hFilter='${k}';go('consentimentos')">${l}</button>`).join('')}</div>
+    <button class="btn ghost" onclick="toast('Relatório exportado (simulação) · LGPD art. 18')">⬇ Exportar relatório</button></div>
+    <p class="small muted">Toda autorização, uso por empresa, pagamento e revogação fica registrado aqui. A empresa não consegue apagar nada.</p>${timeline(0,S.hFilter)}`;
+  return `${crumb('painel','Voltar ao painel')}<h2>Consentimentos</h2><p class="sub">O que você autorizou, desde quando e para quem. Revogue em 1 clique.</p>
+  <div class="seg" style="margin-bottom:12px">${[['ativos',`Ativos (${act.length})`],['encerrados',`Revogados (${old.length})`],['historico','Histórico auditável']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="S.cTab='${k}';go('consentimentos')">${l}</button>`).join('')}</div>
+  <div class="card">${body}</div>`}
+function askRevoke(id){const o=opp(id);modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><h2>Revogar “${o.title}”?</h2><p class="sub">Veja exatamente o que acontece:</p>
+  <ul class="list"><li><span>⏱</span>Seus dados saem das <b>próximas versões</b> do dataset em até 24 h.</li><li><span>🕶</span>Versões já entregues continuam anonimizadas e agregadas: ninguém consegue chegar até você por elas.</li>
+  <li><span>💸</span>${o.type==='dataset'?`Você deixa de receber o repasse desta finalidade (${o.rewardTxt}).`:'O valor já recebido continua seu.'}</li><li><span>✅</span>Seus outros consentimentos não mudam.</li></ul>
+  <div class="modal-foot"><div class="row" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Manter</button><button class="btn danger" onclick="revoke('${id}')">Sim, revogar</button></div></div>`)}
+function revoke(id){const c=S.consents.find(c=>c.oppId===id&&c.status==='ativo');if(c){c.status='revogado';c.revokedAt=today()}
+  hist('rev',`Você revogou <b>${opp(id).title}</b> <span class="muted">· sai das próximas versões em até 24 h</span>`);closeModal();render();toast('Consentimento revogado')}
+
+/* ---------- carteira ---------- */
+function vWallet(){const a=activeC().map(c=>opp(c.oppId)).filter(o=>o&&o.type==='dataset');const est=a.reduce((s,o)=>s+o.reward,0);
+  return `${crumb('painel','Voltar ao painel')}<h2>Carteira</h2><p class="sub">Quanto seus dados renderam e como cada centavo foi calculado.</p>
+  <div class="grid g3"><div class="card"><div class="small muted">Saldo disponível</div><div class="kpi">${brl(S.balance)}</div><button class="btn pri" ${S.balance<1?'disabled':''} onclick="pix()">Resgatar via Pix</button><div class="small muted" style="margin-top:6px">Resgate mínimo R$ 1,00 · sem taxa</div></div>
+   ${kpi('Estimativa mensal atual',brl(est),`<div class="small muted">${a.length} dataset(s) autorizado(s)</div>`)}
+   <div class="card simcard"><div class="small muted">🧪 Controle de demonstração</div><p class="small" style="margin:4px 0 10px">Avance o tempo para ver o repasse mensal sendo calculado.</p><button class="btn sec" onclick="advance()">⏭ Avançar 1 mês</button></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Como o repasse é calculado</h3><p class="small">Todo mês, <b>30% da receita de cada dataset</b> é dividida em partes iguais entre os titulares incluídos nele naquele mês.</p>
+    <table class="small"><tbody><tr><td>Receita do dataset “Comportamento de pagamento” no mês</td><td class="num">R$ 12.000,00</td></tr><tr><td>× 30% repassado aos titulares</td><td class="num">R$ 3.600,00</td></tr>
+    <tr><td>÷ titulares incluídos no mês</td><td class="num">3.000</td></tr><tr><td><b>= seu repasse</b></td><td class="num"><b>R$ 1,20</b></td></tr></tbody></table>
+    <p class="small muted">Os outros 70% pagam infraestrutura segura, equipe e impostos. Nos projetos dedicados, a recompensa é 100% sua.</p></div>
+   <div class="card"><h3>Extrato</h3>${S.ledger.length?`<table><tbody>${S.ledger.map(l=>`<tr><td><div class="small muted">${l.date}</div>${l.desc}</td><td class="num" style="color:${l.amount<0?'var(--bad)':'var(--ok)'}"><b>${l.amount<0?'':'+'}${brl(l.amount)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Sem movimentações. Autorize um dataset e avance 1 mês.</div>'}</div></div>`}
+function advance(){const a=activeC().map(c=>opp(c.oppId)).filter(o=>o&&o.type==='dataset');if(!a.length){toast('Autorize pelo menos um dataset para receber repasses.');return}
+  S.month++;a.forEach(o=>{S.ledger.unshift({date:today(),desc:`Repasse mensal · ${o.title}`,amount:o.reward});hist('use',`<b>${o.buyer}</b> usaram “${o.title}” <span class="muted">· você incluído(a), anonimizado(a)</span>`)});
+  const tot=a.reduce((s,o)=>s+o.reward,0);S.balance+=tot;hist('pay',`<b>+ ${brl(tot)}</b> em repasses mensais`);render();toast(`Repasse do mês: + ${brl(tot)}`)}
+function pix(){modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><h2>Resgatar via Pix</h2><p class="sub">Simulação: nenhum valor real é transferido.</p>
+  <label class="f">Valor</label><input type="text" value="${brl(S.balance)}" disabled><label class="f" for="pk">Chave Pix</label><input type="text" id="pk" value="${S.user.email}"><div class="err" id="e_pk"></div>
+  <div class="modal-foot"><div class="row" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="doPix()">Confirmar resgate</button></div></div>`)}
+function doPix(){if(!val('pk')){bad('pk','Informe uma chave Pix.');return}const v=S.balance;S.ledger.unshift({date:today(),desc:'Resgate via Pix',amount:-v});S.balance=0;hist('pay',`Resgate de <b>${brl(v)}</b> via Pix`);closeModal();render();toast('Pix enviado (simulação)')}
+
+/* ---------- privacidade ---------- */
+function previewBlock(){return `<div class="split" style="margin-top:10px">
+  <div class="card raw"><h3>🔴 Seu dado bruto <span class="pill bad">nunca sai</span></h3><div class="mono">Nome: ${S.user.name||'—'}<br>CPF: ${S.user.cpf||'—'}<br>Banco Aurora · ag 0001 · cc 45821-3<br>12/11 Supermercado Bom Preço R$ 487,32<br>14/11 Farmácia Vida R$ 63,10<br>05/11 Salário R$ 6.850,00<br>Fatura do cartão: R$ 2.314,90 (paga dia 10)</div></div>
+  <div class="arrow">➜</div>
+  <div class="card anon"><h3>🟢 O que a empresa recebe</h3><div class="mono">id: 7f3a…c91 (aleatório, muda a cada versão)<br>faixa etária: 30–39 · UF: SP<br>renda: R$ 5–8 mil<br>mercado: R$ 400–600/mês<br>saúde: <i>bloqueado</i><br>pontualidade: “em dia”<br>grupo com ≥ 1.000 pessoas iguais</div></div></div>`}
+function vPrivacy(){S.seenPreview=true;const tm=S.terms||{};return `${crumb('painel','Voltar ao painel')}<h2>Privacidade</h2><p class="sub">Veja lado a lado o seu dado e o que uma empresa recebe quando você autoriza.</p>
+  ${previewBlock()}
+  <div class="grid g3" style="margin-top:14px"><div class="card"><h3>1 · Sem identificação</h3><p class="small muted">Nome, CPF, conta, estabelecimentos e valores exatos são removidos antes de qualquer processamento.</p></div>
+   <div class="card"><h3>2 · Faixas, não valores</h3><p class="small muted">Valores viram faixas (ex.: R$ 400–600), para que ninguém reconheça uma compra específica.</p></div>
+   <div class="card"><h3>3 · Mínimo de 1.000</h3><p class="small muted">Um recorte só é entregue se tiver pelo menos 1.000 pessoas com as mesmas características.</p></div></div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h3>Preferências de oportunidades</h3>
+    ${PURPOSES.map(p=>`<label class="chk"><input type="checkbox" ${S.allowed.includes(p.id)?'checked':''} onchange="togAllowed('${p.id}',this.checked);render()"><span>${p.label}</span></label>`).join('')}
+    <label class="chk"><input type="checkbox" ${S.blockSensitive?'checked':''} onchange="S.blockSensitive=this.checked;render()"><span><b>Bloquear categorias sensíveis</b> (saúde, religião, doações, apostas)</span></label></div>
+   <div class="card"><h3>Seus aceites e direitos (LGPD)</h3>
+    <div class="ccard"><div><b>Termos de Uso</b> v${tm.version||'—'}<div class="small muted">aceito em ${tm.date||'—'}</div></div><button class="btn ghost" onclick="docTermos()">Ler</button></div>
+    <div class="ccard"><div><b>Política de Privacidade</b> v${tm.version||'—'}<div class="small muted">ciente em ${tm.date||'—'}</div></div><button class="btn ghost" onclick="docPolitica()">Ler</button></div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" ${tm.marketing?'checked':''} onchange="S.terms.marketing=this.checked;hist('acc','Comunicações por e-mail: '+(this.checked?'ativadas':'desativadas'));render()"><span>Receber novidades e oportunidades por e-mail</span></label>
+    <div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="toast('Cópia dos seus dados enviada para o seu e-mail (simulação) · art. 18, II')">⬇ Baixar meus dados</button>
+    <button class="btn sec sm" onclick="toast('Chamado aberto com o encarregado (DPO) · resposta em até 15 dias (simulação)')">✉ Falar com o DPO</button>
+    <button class="btn danger sm" onclick="askDelete()">Excluir minha conta</button></div></div></div>`}
+function askDelete(){modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><h2>Excluir sua conta?</h2>
+  <ul class="list"><li><span>↩</span>Todos os seus consentimentos são revogados agora.</li><li><span>⏱</span>Seus dados saem das próximas versões dos datasets em até 24 h.</li>
+  <li><span>💸</span>Resgate seu saldo antes (${brl(S.balance)}).</li><li><span>📜</span>Guardamos apenas o registro dos consentimentos por 5 anos, para provar suas escolhas.</li></ul>
+  <div class="modal-foot"><div class="row" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn danger" onclick="deleteAccount()">Excluir definitivamente</button></div></div>`)}
+function deleteAccount(){Object.assign(S,titularBlank());S.session=null;go('landing');toast('Conta excluída. Seus dados saem dos datasets em até 24 h.')}
+
+/* =====================================================================
+   ÁREA DA EMPRESA
+   ===================================================================== */
+function vEHome(){const c=S.co,ps=myProjects();const tit=c.subs.reduce((s,x)=>s+ds(x.dsId).holders,0);const open=c.invoices.filter(i=>i.st==='Em aberto');
+  const steps=[[c.subs.length>0,'Assinar seu primeiro dataset',"go('e-catalogo')"],[c.keyViewed,'Ver sua chave de API',"go('e-dados')"],[ps.length>0,'Criar um projeto dedicado',"go('e-projeto-novo')"],[c.proofDl,'Baixar uma prova de consentimento',"go('e-conformidade')"]];
+  const avisos=[];
+  if(c.subs.length)avisos.push(['📦','Versão <b>v2026.12</b> publicada em 05/12, com 105 revogações já removidas.',"go('e-dados')",'Acessar']);
+  ps.filter(p=>p.status==='revisao').forEach(p=>avisos.push(['⏳',`Projeto <b>${p.title}</b> aguardando revisão ética.`,"go('e-projetos')",'Ver']));
+  ps.filter(p=>p.status==='coletando').forEach(p=>avisos.push(['🧪',`<b>${p.title}</b>: ${num(p.joined)} de ${num(p.target)} participantes (${Math.round(p.joined/p.target*100)}%).`,"go('e-projetos')",'Acompanhar']));
+  if(open.length)avisos.push(['💳',`${open.length} fatura(s) em aberto: <b>${brl(open.reduce((s,i)=>s+i.val,0))}</b>.`,"go('e-faturas')",'Ver']);
+  if(!avisos.length)avisos.push(['👋','Comece explorando o catálogo de datasets.',"go('e-catalogo')",'Catálogo']);
+  return `<h2>Olá, ${first(c.resp)} 👋</h2><p class="sub">${c.name} · ${c.sector}</p>
+  ${checklist('Primeiros passos da empresa',steps)}
+  <div class="grid g4">${kpi('Assinaturas ativas',c.subs.length,`<button class="btn ghost" onclick="go('e-dados')">Meus dados →</button>`)}
+   ${kpi('Titulares nos seus datasets',num(tit),'<span class="small muted">todos com consentimento ativo</span>')}
+   ${kpi('Chamadas de API no mês',num(c.apiCalls),`<div class="prog"><i style="width:${Math.min(100,c.apiCalls/100)}%"></i></div><span class="small muted">de 10.000 incluídas</span>`)}
+   ${kpi('Projetos em andamento',ps.filter(p=>p.status!=='concluido').length,`<button class="btn ghost" onclick="go('e-projetos')">Projetos →</button>`)}</div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h3>Avisos</h3><ul class="list small">${avisos.map(a=>`<li class="row between" style="flex-wrap:nowrap"><span>${a[0]} ${a[1]}</span><button class="btn ghost" onclick="${a[2]}">${a[3]} →</button></li>`).join('')}</ul></div>
+   <div class="card"><div class="row between"><h3 style="margin:0">Atividade recente</h3><button class="btn ghost" onclick="go('e-conformidade')">Registro completo →</button></div>
+    ${c.log.length?`<div class="tbl"><table class="small"><tbody>${c.log.slice(0,4).map(l=>`<tr><td class="muted" style="white-space:nowrap">${l.d}</td><td>${l.a}<div class="muted">${l.t}</div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Sem atividade ainda.</div>'}</div></div>`}
+function vECatalogo(){const f=S.catFilter,c=S.co;const list=DATASETS.filter(d=>f==='todos'||d.purpose===f);
+  return `${crumb('e-home','Visão geral')}<h2>Catálogo de datasets</h2><p class="sub">Dados de pessoas que <b>escolheram</b> participar, com finalidade declarada e prova de consentimento.</p>
+  <div class="chips" style="margin-bottom:14px">${[['todos','Todas as finalidades']].concat(PURPOSES.map(p=>[p.id,p.label])).map(([k,l])=>`<button class="chip ${f===k?'on':''}" onclick="S.catFilter='${k}';go('e-catalogo')">${l}</button>`).join('')}</div>
+  ${list.length?`<div class="grid g3">${list.map(d=>{const sub=c.subs.some(s=>s.dsId===d.id),compat=c.purposes.includes(d.purpose);return `<div class="card opp">
+   <div class="row between"><span class="pill pri">${purposeLbl(d.purpose)}</span>${sub?'<span class="pill ok">✓ Assinado</span>':compat?'':'<span class="pill warn">Fora das suas finalidades</span>'}</div>
+   <h3 style="margin:4px 0 0">${d.title}</h3><div class="small muted">${d.what}</div>
+   <div class="row between"><div class="kpi">${num(d.holders)} <span class="small muted" style="font-weight:500">titulares</span></div><span class="small muted">R$ 3.000/mês</span></div>
+   <div class="cta"><button class="btn ${sub?'sec':'pri'}" onclick="S.dsSel='${d.id}';go('e-dataset')">${sub?'Abrir':'Ver amostra e detalhes'}</button></div></div>`}).join('')}</div>`
+   :`<div class="card empty">Ainda não há dataset para esta finalidade. <a href="#" onclick="event.preventDefault();go('e-projeto-novo')">Peça um projeto dedicado</a>.</div>`}`}
+function vEDataset(){const d=ds(S.dsSel),c=S.co,sub=c.subs.find(s=>s.dsId===d.id),compat=c.purposes.includes(d.purpose);
+  const cols=['id_versao','faixa_etaria','uf','faixa_renda'].concat(d.scols);
+  return `${crumb('e-catalogo','Catálogo')}<div class="row between"><div><span class="pill pri">Finalidade: ${purposeLbl(d.purpose)}</span><h2 style="margin-top:6px">${d.title}</h2>
+   <p class="sub">${num(d.holders)} titulares · atualização mensal (dia 5) · R$ 3.000/mês</p></div>
+   ${sub?`<span class="pill ok">✓ Assinado desde ${sub.since}</span>`:`<button class="btn pri" ${compat?'':'disabled'} onclick="subscribe('${d.id}')">Assinar · R$ 3.000/mês</button>`}</div>
+  ${!sub&&!compat?`<div class="warnbox" style="margin-bottom:14px">Sua empresa não declarou a finalidade “${purposeLbl(d.purpose)}” no cadastro. Para assinar, atualize as finalidades em <a href="#" onclick="event.preventDefault();go('e-equipe')">Equipe e conta</a>.</div>`:''}
+  <div class="grid g2"><div class="card"><h3>Uso permitido e proibido</h3><p class="small"><span class="pill ok">Permitido</span> ${purposeLbl(d.purpose)}</p><p class="small"><span class="pill bad">Proibido</span> ${d.forbidden}</p>
+    <p class="small muted" style="margin:0">Usos fora da finalidade violam o contrato e a LGPD (art. 6º, I).</p></div>
+   <div class="card"><h3>Prova de consentimento</h3><table class="small"><tbody><tr><td>Consentimentos ativos na versão atual</td><td class="num">${num(d.holders)}</td></tr>
+    <tr><td>Revogações removidas nesta versão</td><td class="num">105</td></tr><tr><td>Versão / hash da trilha</td><td class="num mono">v2026.12 · 9c1e…a47</td></tr></tbody></table>
+    <button class="btn sec sm" style="margin-top:10px" onclick="proof('${d.id}')">⬇ Baixar evidência</button></div></div>
+  <div class="card" style="margin-top:14px"><h3>Dicionário de dados</h3><div class="tbl"><table class="small"><thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead><tbody>
+   ${DICT_COMMON.concat(d.dict).map(r=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Amostra anonimizada <span class="small muted">(5 de ${num(d.holders)} registros)</span></h3><div class="tbl"><table class="small"><thead><tr>${cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+   ${SAMPLE_BASE.map((r,i)=>`<tr>${r.concat(d.sample[i]).map((v,j)=>`<td class="${j===0?'mono':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Versões</h3><div class="tbl"><table class="small"><thead><tr><th>Versão</th><th>Publicada</th><th class="num">Titulares</th><th class="num">Revogações removidas</th><th></th></tr></thead><tbody>
+   ${VERSIONS.map(v=>`<tr><td class="mono">${v[0]}</td><td>${v[1]}</td><td class="num">${num(v[2])}</td><td class="num">${v[3]}</td><td>${sub?`<button class="btn ghost" onclick="download('${d.id}','${v[0]}','CSV')">CSV</button><button class="btn ghost" onclick="download('${d.id}','${v[0]}','Parquet')">Parquet</button>`:'<span class="small muted">Assine para baixar</span>'}</td></tr>`).join('')}</tbody></table></div></div>`}
+function proof(id){S.co.proofDl=true;coLog('Prova de consentimento baixada',ds(id).title);render();toast('Evidência de consentimento baixada (simulação)')}
+function download(id,v,f){coLog(`Download da versão ${v} (${f})`,ds(id).title);render();toast(`Download de ${v} em ${f} iniciado (simulação)`)}
+function subscribe(id){const d=ds(id);modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><h2>Assinar “${d.title}”</h2><p class="sub">R$ 3.000/mês · contrato anual · cancelamento com 30 dias de aviso</p>
+  <label class="f">Finalidade</label><input type="text" value="${purposeLbl(d.purpose)}" disabled><div class="hint">Este dataset só pode ser usado para esta finalidade.</div>
+  <label class="f" for="su">Descreva o uso (fica registrado e pode ser auditado)</label><textarea id="su" placeholder="Ex.: treinar um modelo de score para clientes sem histórico em birô"></textarea><div class="err" id="e_su"></div>
+  <label class="chk req" style="margin-top:12px"><input type="checkbox" id="sc1"><span>Declaro que usaremos os dados exclusivamente para a finalidade acima e não tentaremos reidentificar titulares.</span></label><div class="err" id="e_sc1"></div>
+  <div class="note">Do valor pago, <b>30% (R$ 900/mês)</b> é repassado aos titulares incluídos no dataset.</div>
+  <div class="modal-foot"><div class="row" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="doSubscribe('${id}')">Confirmar assinatura</button></div></div>`)}
+function doSubscribe(id){clearErr();let ok=true;const u=val('su');if(u.length<15){bad('su','Descreva o uso com pelo menos 15 caracteres.');ok=false}
+  if(!checked('sc1')){document.getElementById('e_sc1').textContent='Confirme a declaração para continuar.';ok=false}if(!ok)return;
+  const d=ds(id),c=S.co;c.subs.push({dsId:id,since:today(),use:u});c.invoices.push({ref:today().slice(3),desc:'Assinatura · '+d.title,val:3000,st:'Em aberto',kind:'sub'});
+  coLog('Assinatura contratada',d.title);render();
+  modal(`<div class="done-ic">✓</div><h2>Assinatura ativa</h2><p class="sub">${d.title}</p><ul class="list small"><li><span>📦</span>A versão atual (v2026.12) já está disponível para download e via API.</li><li><span>📅</span>Novas versões todo dia 5, com as revogações removidas.</li><li><span>💳</span>Fatura de R$ 3.000 gerada em Faturamento.</li></ul>
+  <div class="modal-foot"><div class="row" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Fechar</button><button class="btn pri" onclick="go('e-dados')">Acessar dados e API</button></div></div>`)}
+function vEDados(){const c=S.co;const key=c.keyShown?c.apiKey:'mdb_live_••••••••••'+c.apiKey.slice(-4);const sid=(c.subs[0]||{dsId:'ds-credito'}).dsId;
+  return `${crumb('e-home','Visão geral')}<h2>Meus dados e API</h2><p class="sub">Datasets assinados, downloads e acesso programático.</p>
+  ${c.subs.length?c.subs.map(s=>{const d=ds(s.dsId);return `<div class="card" style="margin-bottom:12px"><div class="row between"><div><h3 style="margin:0">${d.title}</h3><div class="small muted">Assinado em ${s.since} · finalidade: ${purposeLbl(d.purpose)} · uso declarado: “${s.use}”</div></div><span class="pill ok">Versão atual v2026.12</span></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec sm" onclick="download('${d.id}','v2026.12','CSV')">⬇ CSV</button><button class="btn sec sm" onclick="download('${d.id}','v2026.12','Parquet')">⬇ Parquet</button><button class="btn ghost" onclick="S.dsSel='${d.id}';go('e-dataset')">Dicionário e versões →</button></div></div>`}).join('')
+   :`<div class="card empty">Nenhum dataset assinado. <a href="#" onclick="event.preventDefault();go('e-catalogo')">Ver catálogo</a></div>`}
+  <div class="card" style="margin-top:14px"><h3>Chave de API</h3>
+   <div class="row"><input type="text" class="mono" value="${key}" readonly style="max-width:360px"><button class="btn sec sm" onclick="toggleKey()">${c.keyShown?'Ocultar':'Mostrar'}</button><button class="btn sec sm" onclick="regenKey()">Gerar nova chave</button></div>
+   <div class="hint">Trate a chave como senha. Cada chamada fica registrada em Conformidade.</div>
+   <h3 style="margin-top:16px">Exemplo de chamada</h3>
+   <div class="code">curl -H "Authorization: Bearer ${c.keyShown?c.apiKey:'SUA_CHAVE'}" \\
+  https://api.mydatabank-ficticio.com.br/v1/datasets/${sid}/versions/latest
+
+{ "dataset": "${sid}", "version": "v2026.12", "records": 3000,
+  "consent_proof": "9c1e…a47", "revocations_removed": 105,
+  "download": { "csv": "…", "parquet": "…" } }</div>
+   <h3 style="margin-top:16px">Uso no mês</h3><div class="prog"><i style="width:${Math.min(100,c.apiCalls/100)}%"></i></div><div class="small muted">${num(c.apiCalls)} de 10.000 chamadas incluídas no plano</div></div>`}
+function toggleKey(){const c=S.co;c.keyShown=!c.keyShown;if(c.keyShown){c.keyViewed=true;coLog('Chave de API visualizada')}render()}
+function regenKey(){if(!confirm('Gerar uma nova chave invalida a atual imediatamente. Continuar?'))return;S.co.apiKey='mdb_live_'+Math.random().toString(16).slice(2,16);S.co.keyViewed=true;S.co.keyShown=true;coLog('Nova chave de API gerada (anterior revogada)');render();toast('Nova chave gerada')}
+const PST={revisao:['warn','Em revisão ética'],coletando:['pri','Coletando adesões'],concluido:['ok','Concluído']};
+function vEProjetos(){const ps=myProjects();
+  return `${crumb('e-home','Visão geral')}<div class="row between"><div><h2>Projetos dedicados</h2><p class="sub">Estudos sob medida com opt-in específico. Cada participante recebe a recompensa que você definir.</p></div><button class="btn pri" onclick="go('e-projeto-novo')">+ Novo projeto</button></div>
+  ${ps.length?`<div class="grid g2">${ps.map(p=>{const pc=Math.min(100,Math.round(p.joined/p.target*100)),conv=p.shown?Math.round(p.joined/p.shown*100):0;return `<div class="card">
+   <div class="row between"><span class="pill ${PST[p.status][0]}">${PST[p.status][1]}</span><span class="small muted">criado em ${p.created}</span></div>
+   <h3 style="margin:8px 0 2px">${p.title}</h3><div class="small muted">${purposeLbl(p.purpose)} · ${brl(p.reward)} por participante · ${p.months} meses de uso</div>
+   <div class="prog"><i style="width:${pc}%"></i></div><div class="row between small"><span><b>${num(p.joined)}</b> de ${num(p.target)} participantes</span><span>${pc}%</span></div>
+   <div class="funnel" style="margin-top:6px"><span>Exibido a <b>${num(p.shown)}</b></span>·<span>Aceitaram <b>${num(p.joined)}</b> (${conv}%)</span>·<span>Recusaram <b>${num(p.declined)}</b></span></div>
+   <div class="small muted" style="margin-top:6px">Custo até agora: mensalidade ${brl(p.status==='revisao'?0:12000)} + recompensas ${brl(p.joined*p.reward)}</div>
+   <div class="row" style="margin-top:12px">${p.status==='revisao'?`<button class="btn pri sm" onclick="approveProj('${p.id}')">🧪 Aprovar revisão (simulação)</button>`:''}
+    ${p.status==='coletando'?`<button class="btn sec sm" onclick="simWeek('${p.id}')">🧪 Simular 1 semana</button><button class="btn ghost" onclick="asTitular('${p.id}')">Ver como titular →</button>`:''}
+    ${p.status==='concluido'?`<button class="btn sec sm" onclick="toast('Resultados disponíveis no ambiente confidencial (simulação)')">Abrir ambiente confidencial</button>`:''}</div></div>`}).join('')}</div>`
+   :`<div class="card empty">Nenhum projeto ainda. Precisa de um recorte que o catálogo não tem? <a href="#" onclick="event.preventDefault();go('e-projeto-novo')">Crie um projeto dedicado</a>.</div>`}
+  <div class="card" style="margin-top:14px"><h3>Como funciona</h3><div class="flow">${[['1','Você descreve','Finalidade, dados e recompensa, em linguagem simples.'],['2','Revisão ética','Checamos se o pedido é claro, proporcional e compatível com a LGPD.'],['3','Titulares decidem','O projeto aparece só para quem liberou a finalidade. Cada um aceita ou recusa.'],['4','Análise segura','Os dados são processados em ambiente confidencial. Você recebe os resultados agregados.']]
+   .map(s=>`<div><div class="row"><span class="step-n">${s[0]}</span><b>${s[1]}</b></div><p class="small muted">${s[2]}</p></div>`).join('')}</div></div>`}
+function vEProjNovo(){const firstP=S.co.purposes[0]||'mercado';return `${crumb('e-projetos','Projetos')}<h2>Novo projeto dedicado</h2><p class="sub">O texto abaixo é exatamente o que o titular vai ler antes de decidir.</p>
+  <div class="grid g2" style="align-items:start"><div class="card">
+   <label class="f" for="pt">Título do estudo</label><input type="text" id="pt" value="Uso do Pix por microempreendedores" oninput="pPrev()"><div class="err" id="e_pt"></div>
+   <label class="f" for="pp">Finalidade</label><select id="pp" onchange="pPrev()">${PURPOSES.map(p=>`<option value="${p.id}" ${S.co.purposes.includes(p.id)?'':'disabled'} ${p.id===firstP?'selected':''}>${p.label}${S.co.purposes.includes(p.id)?'':' (não declarada)'}</option>`).join('')}</select>
+   <label class="f" for="pw">Para quê (em linguagem simples)</label><textarea id="pw" oninput="pPrev()">Entender como microempreendedores usam o Pix no dia a dia, para desenhar uma linha de capital de giro.</textarea><div class="err" id="e_pw"></div>
+   <label class="f" for="pd">Dados necessários</label><input type="text" id="pd" value="Volume e frequência de Pix recebidos e enviados (faixas), nos últimos 6 meses" oninput="pPrev()"><div class="err" id="e_pd"></div>
+   <div class="grid g2" style="gap:0 14px"><div><label class="f" for="pr">Recompensa por participante (R$)</label><input type="number" id="pr" value="12" min="10" oninput="pPrev()"><div class="err" id="e_pr"></div><div class="hint">Mínimo R$ 10.</div></div>
+   <div><label class="f" for="pn">Participantes desejados</label><input type="number" id="pn" value="1500" min="1000" step="100" oninput="pPrev()"><div class="err" id="e_pn"></div><div class="hint">Mínimo 1.000 (anonimização).</div></div></div>
+   <label class="f" for="pm">Prazo de uso dos dados</label><select id="pm" onchange="pPrev()"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select>
+   <label class="chk req" style="margin-top:12px"><input type="checkbox" id="pc"><span>Confirmo que o texto descreve <b>todo</b> o uso pretendido, sem omissões.</span></label><div class="err" id="e_pc"></div>
+   <button class="btn pri block" onclick="createProj()">Enviar para revisão ética</button></div>
+   <div><div class="sec-t" style="margin-top:0">Prévia para o titular</div><div id="pprev"></div>
+    <div class="card" style="margin-top:12px"><h3>Custo estimado</h3><div id="pcost"></div></div></div></div>`}
+function pPrev(){const pv=document.getElementById('pprev');if(!pv)return;const r=+val('pr')||0,n=+val('pn')||0;
+  pv.innerHTML=`<div class="card opp"><div class="row between"><span class="pill acc">Projeto · pontual</span><span class="small muted">${purposeLbl(val('pp'))}</span></div><h3 style="margin:4px 0 0">${val('pt')||'Título'}</h3><div class="small muted"><b>Quem:</b> ${S.co.name} · projeto dedicado</div><div class="small muted"><b>Para quê:</b> ${val('pw')||'…'}</div><div class="small muted"><b>O quê:</b> ${val('pd')}</div><div class="rw">${brl(r)} por participação</div><div class="cta"><button class="btn pri" disabled>Ver as 6 respostas e decidir</button></div></div>`;
+  document.getElementById('pcost').innerHTML=`<table class="small"><tbody><tr><td>Mensalidade do projeto</td><td class="num">${brl(12000)}</td></tr><tr><td>Recompensas (${num(n)} × ${brl(r)}) · 100% aos titulares</td><td class="num">${brl(n*r)}</td></tr><tr><td><b>Total estimado</b></td><td class="num"><b>${brl(12000+n*r)}</b></td></tr></tbody></table>`}
+function createProj(){clearErr();let ok=true;const t=val('pt'),w=val('pw'),d=val('pd'),r=+val('pr'),n=+val('pn');
+  if(t.length<5){bad('pt','Dê um título com pelo menos 5 caracteres.');ok=false}
+  if(w.length<20){bad('pw','Explique o objetivo em pelo menos 20 caracteres.');ok=false}
+  if(d.length<10){bad('pd','Descreva os dados necessários.');ok=false}
+  if(!(r>=10)){bad('pr','A recompensa mínima é R$ 10.');ok=false}
+  if(!(n>=1000)){bad('pn','São necessários pelo menos 1.000 participantes para garantir a anonimização.');ok=false}
+  if(!checked('pc')){document.getElementById('e_pc').textContent='Confirme a declaração para continuar.';ok=false}
+  if(!ok)return;
+  S.projects.push({id:'pj-'+Date.now(),owner:S.co.cnpj,buyer:S.co.name.replace(' (fictícia)',''),title:t,purpose:val('pp'),why:w,what:d,reward:r,target:n,months:+val('pm'),joined:0,shown:0,declined:0,status:'revisao',created:today()});
+  coLog('Projeto dedicado enviado para revisão ética',t);go('e-projetos');toast('Projeto enviado para revisão ética (até 2 dias úteis)')}
+function approveProj(id){const p=S.projects.find(x=>x.id===id);p.status='coletando';S.co.invoices.push({ref:today().slice(3),desc:'Projeto dedicado · '+p.title,val:12000,st:'Em aberto',kind:'proj'});
+  coLog('Projeto aprovado e publicado para os titulares',p.title);render();toast(`Publicado para titulares que liberaram “${purposeLbl(p.purpose)}”`)}
+function simWeek(id){const p=S.projects.find(x=>x.id===id);const add=Math.min(p.target-p.joined,260);p.shown+=700;p.joined+=add;p.declined+=140;
+  if(p.joined>=p.target){p.status='concluido';coLog('Meta de participantes atingida · coleta encerrada',p.title)}render();toast(`+${add} participantes nesta semana`)}
+function asTitular(id){quick('titular');setTimeout(()=>oppDetail(id),60)}
+function vEConf(){const c=S.co;return `${crumb('e-home','Visão geral')}<h2>Conformidade e LGPD</h2><p class="sub">Tudo o que o jurídico e o DPO precisam para demonstrar a base legal do uso.</p>
+  <div class="grid g3">${kpi('Base legal','Consentimento','<span class="small muted">LGPD, art. 7º, I · específico por finalidade</span>')}${kpi('Revogações removidas (dez)',c.subs.length*105,'<span class="small muted">aplicadas automaticamente</span>')}${kpi('Documentos vigentes','3','<span class="small muted">assinados em '+c.docs+'</span>')}</div>
+  <div class="card" style="margin-top:14px"><h3>Finalidades registradas por assinatura</h3>${c.subs.length?`<div class="tbl"><table class="small"><thead><tr><th>Dataset</th><th>Finalidade</th><th>Uso declarado</th><th>Desde</th><th></th></tr></thead><tbody>
+   ${c.subs.map(s=>{const d=ds(s.dsId);return `<tr><td>${d.title}</td><td>${purposeLbl(d.purpose)}</td><td>${s.use}</td><td>${s.since}</td><td><button class="btn ghost" onclick="proof('${d.id}')">⬇ Prova de consentimento</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nenhuma assinatura ainda.</div>'}</div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Documentos assinados</h3>
+   ${[['contrato','Contrato de Licença de Dados v1.0'],['dpa','Acordo de Tratamento de Dados (DPA) v1.0'],['decl','Declaração de não reidentificação v1.0']].map(([k,l])=>`<div class="ccard"><div><b>${l}</b><div class="small muted">assinado em ${c.docs} por ${c.resp}</div></div><button class="btn ghost" onclick="docEmpresa('${k}')">Ver</button></div>`).join('')}</div>
+   <div class="card"><h3>Canal com o MyData-Bank</h3><p class="small muted">Encarregado (DPO): <b>dpo@mydatabank-ficticio.com.br</b></p>
+    <div class="row"><button class="btn sec sm" onclick="coLog('Relatório de auditoria solicitado');render();toast('Relatório de auditoria solicitado (simulação)')">Solicitar relatório de auditoria</button>
+    <button class="btn sec sm" onclick="toast('Notificação de incidente registrada (simulação) · prazo contratual de 48 h')">Notificar incidente</button></div></div></div>
+  <div class="card" style="margin-top:14px"><h3>Registro de acessos (auditoria)</h3>${c.log.length?`<div class="tbl"><table class="small"><thead><tr><th>Data</th><th>Usuário</th><th>Ação</th><th>Objeto</th></tr></thead><tbody>${c.log.map(l=>`<tr><td style="white-space:nowrap">${l.d}</td><td>${l.u}</td><td>${l.a}</td><td>${l.t}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Sem registros.</div>'}</div>`}
+function vEFaturas(){const c=S.co;const subsM=c.subs.length*3000,open=c.invoices.filter(i=>i.st==='Em aberto').reduce((s,i)=>s+i.val,0),rep=c.invoices.filter(i=>i.kind==='sub'&&i.st==='Paga').reduce((s,i)=>s+i.val*0.3,0);
+  return `${crumb('e-home','Visão geral')}<h2>Faturamento</h2><p class="sub">Faturas, notas fiscais e para onde vai o seu pagamento.</p>
+  <div class="grid g3">${kpi('Mensalidade atual',brl(subsM),`<span class="small muted">${c.subs.length} assinatura(s)</span>`)}${kpi('Em aberto',brl(open))}${kpi('Já repassado aos titulares',brl(rep),'<span class="small muted">30% das assinaturas pagas</span>')}</div>
+  <div class="card" style="margin-top:14px"><h3>Faturas</h3>${c.invoices.length?`<div class="tbl"><table class="small"><thead><tr><th>Competência</th><th>Descrição</th><th class="num">Valor</th><th>Status</th><th></th></tr></thead><tbody>
+   ${c.invoices.map((i,k)=>`<tr><td>${i.ref}</td><td>${i.desc}</td><td class="num">${brl(i.val)}</td><td><span class="pill ${i.st==='Paga'?'ok':'warn'}">${i.st}</span></td><td>${i.st==='Paga'?`<button class="btn ghost" onclick="toast('Nota fiscal baixada (simulação)')">⬇ NF</button>`:`<button class="btn ghost" onclick="payInv(${k})">Pagar (simulação)</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhuma fatura ainda.</div>'}</div>
+  <div class="card" style="margin-top:14px"><h3>Para onde vai seu pagamento</h3><p class="small muted">Assinaturas de datasets:</p>
+   <div class="bar2"><div style="width:30%;background:var(--ok)">30% titulares</div><div style="width:70%;background:var(--pri)">70% plataforma (infraestrutura, segurança, equipe, impostos)</div></div>
+   <p class="small muted" style="margin-top:10px">Nos projetos dedicados, as recompensas vão 100% para os participantes. A mensalidade do projeto cobre o ambiente confidencial e a operação.</p></div>`}
+function payInv(k){const i=S.co.invoices[k];i.st='Paga';coLog('Fatura paga',i.desc+' · '+i.ref);render();toast('Pagamento registrado (simulação)')}
+const ROLES=[['Administrador(a)','Tudo, inclusive contratos e equipe'],['Cientista de dados','Catálogo, downloads e API'],['Financeiro','Faturas e notas fiscais'],['Jurídico / DPO','Conformidade, documentos e auditoria']];
+function vEEquipe(){const c=S.co;return `${crumb('e-home','Visão geral')}<h2>Equipe e conta</h2><p class="sub">Quem da sua empresa acessa o portal e com quais permissões.</p>
+  <div class="card"><h3>Membros</h3><div class="tbl"><table class="small"><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Status</th></tr></thead><tbody>
+   ${c.team.map(m=>`<tr><td>${m.name}</td><td>${m.email}</td><td>${m.role}</td><td><span class="pill ${m.st==='Ativo'?'ok':'warn'}">${m.st}</span></td></tr>`).join('')}</tbody></table></div></div>
+  <div class="grid g2" style="margin-top:14px;align-items:start"><div class="card"><h3>Convidar pessoa</h3>
+   <label class="f" for="in">Nome</label><input type="text" id="in"><div class="err" id="e_in"></div>
+   <label class="f" for="ie">E-mail corporativo</label><input type="email" id="ie"><div class="err" id="e_ie"></div>
+   <label class="f" for="ir">Papel</label><select id="ir">${ROLES.map(r=>`<option>${r[0]}</option>`).join('')}</select>
+   <button class="btn pri block" onclick="invite()">Enviar convite</button></div>
+   <div class="card"><h3>Papéis e permissões</h3><table class="small"><tbody>${ROLES.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Dados da empresa</h3><table class="small"><tbody>
+   <tr><td>Razão social</td><td>${c.name}</td></tr><tr><td>CNPJ</td><td>${c.cnpj}</td></tr><tr><td>Setor · porte</td><td>${c.sector} · ${c.size}</td></tr>
+   <tr><td>Responsável</td><td>${c.resp} (${c.role})</td></tr><tr><td>Finalidades declaradas</td><td>${PURPOSES.map(p=>`<label class="row small" style="gap:6px;margin:2px 0"><input type="checkbox" ${c.purposes.includes(p.id)?'checked':''} onchange="togCoPurpose('${p.id}',this.checked)">${p.label}</label>`).join('')}<div class="hint">Novas finalidades passam por nova análise (aprovada na hora nesta simulação).</div></td></tr></tbody></table></div>`}
+function togCoPurpose(id,on){const c=S.co;c.purposes=on?[...new Set([...c.purposes,id])]:c.purposes.filter(x=>x!==id);coLog(`Finalidade ${on?'adicionada':'removida'}: ${purposeLbl(id)}`);render()}
+function invite(){clearErr();let ok=true;const n=val('in'),e=val('ie').toLowerCase();
+  if(n.length<3){bad('in','Informe o nome.');ok=false}
+  if(!isEmail(e)){bad('ie','E-mail inválido.');ok=false}else if(FREE_MAIL.test(e)){bad('ie','Use um e-mail corporativo.');ok=false}
+  if(!ok)return;S.co.team.push({name:n,email:e,role:val('ir'),st:'Convite enviado'});coLog('Convite enviado: '+e+' · '+val('ir'));render();toast('Convite enviado')}
+
+/* =====================================================================
+   ROTEIRO, RESET E RENDER
+   ===================================================================== */
+function openScript(){modal(`<button class="x" onclick="closeModal()" aria-label="Fechar">×</button><h2>📋 Roteiro de teste (15 a 20 min)</h2>
+ <p class="sub">Para o moderador: leia cada tarefa, não ajude, anote tempo, dúvidas e frases ditas. Clique em “Reiniciar” antes de cada participante.</p>
+ <h3>Titular (pessoa física)</h3><ol class="small">
+  <li><b>Primeira impressão:</b> na página inicial, “O que é isso, em uma frase?” · “De 1 a 5, quanto você confiaria?”</li>
+  <li><b>Tarefa:</b> crie sua conta (observe as validações e o aceite da LGPD) e conecte um banco.</li>
+  <li><b>Tarefa:</b> escolha uma oportunidade e me diga <b>para quem</b> vão os dados, <b>para quê</b> e <b>como cancelar</b>.</li>
+  <li><b>Tarefa:</b> veja o que a empresa recebe. “Você se sente identificável?” · confiança de 1 a 5 de novo.</li>
+  <li><b>Tarefa:</b> revogue um consentimento (cronometrar).</li>
+  <li><b>Carteira:</b> avance 1 mês. “Com cerca de R$ 3/mês, mais R$ 10–25 por projeto, você usaria? Qual o mínimo que faria valer?”</li>
+  <li><b>Tarefa:</b> saia da conta e entre de novo.</li><li>“O que faria você <b>não</b> usar?”</li></ol>
+ <h3>Empresa</h3><ol class="small">
+  <li>Na página inicial, seção “Para empresas”: “Isso resolve algum problema seu hoje?”</li>
+  <li>“Como vocês obtêm dados financeiros comportamentais hoje? Quanto custa?”</li>
+  <li><b>Tarefa:</b> entre com a empresa demo, abra um dataset e encontre o dicionário de dados e a prova de consentimento.</li>
+  <li><b>Tarefa:</b> crie um projeto dedicado e aprove-o. Depois clique em “Ver como titular”.</li>
+  <li>Abra Conformidade: “Isso seria suficiente para o seu jurídico/DPO?”</li>
+  <li>“R$ 3.000/mês faz sentido? Quem aprova essa compra? Quanto tempo leva?”</li></ol>
+ <div class="warnbox">Registre também as críticas. Respostas de personas simuladas por IA não contam como validação com usuários.</div>`)}
+function resetDemo(){if(confirm('Reiniciar a demonstração? Todo o estado será apagado.')){S=fresh();go('landing');toast('Demonstração reiniciada')}}
+const VIEWS={landing:vLanding,login:vLogin,cadastro:vSignup,'cadastro-empresa':vCoSignup,
+  painel:vPainel,oportunidades:vOpps,consentimentos:vConsents,carteira:vWallet,privacidade:vPrivacy,contas:vContas,
+  'e-analise':vEAnalise,'e-home':vEHome,'e-catalogo':vECatalogo,'e-dataset':vEDataset,'e-dados':vEDados,'e-projetos':vEProjetos,'e-projeto-novo':vEProjNovo,'e-conformidade':vEConf,'e-faturas':vEFaturas,'e-equipe':vEEquipe};
+let firstRender=true;
+function render(fromPop){guard();renderTop();document.getElementById('app').innerHTML=VIEWS[S.view]();
+  if(S.view==='e-projeto-novo')pPrev();
+  const h=hashOf();if(location.hash!==h){if(firstRender||fromPop)history.replaceState(null,'',h);else history.pushState(null,'',h)}
+  firstRender=false;save()}
+routeFromHash();render();
+</script>
+</body>
+</html>
